@@ -291,20 +291,19 @@ function osBoot(title,key,steps,done,ico='folder'){
  let seen=false;try{seen=sessionStorage.getItem(key)==='1'}catch{}
  try{sessionStorage.setItem(key,'1')}catch{}
  const el=document.createElement('div');el.className='skboot';el.setAttribute('role','status');el.setAttribute('aria-label',T('isStarting',title))
- el.innerHTML='<div class="skcrt"><div class="skbody">'+icon(ico)+'<h2>'+esc(title)+'</h2><small>HHL-OS · BNA dev</small><div class="skbar">'+'<i></i>'.repeat(20)+'</div><p>&nbsp;</p></div></div><button class="skip" type="button">'+T('skipIntro')+'</button>'
+ el.innerHTML='<div class="skcrt"><div class="skbody">'+icon(ico)+'<h2>'+esc(title)+'</h2><small>HHL-OS · BNA dev</small><div class="skbar">'+'<i></i>'.repeat(20)+'</div><p>&nbsp;</p></div></div>' // no skip: the boot always runs its full (short) length
  $('.screen').append(el);startupSound(seen)
  const bars=[...el.querySelectorAll('.skbar i')],p=el.querySelector('p'),dur=reduced?700:seen?750:1650,fade=reduced?0:seen?250:350,t0=performance.now()
  let over=false
  const finish=()=>{if(over)return;over=true;clearInterval(bootTimer);document.removeEventListener('keydown',onKey,true);el.classList.add('out');el.style.animationDuration=fade+'ms';setTimeout(()=>{el.remove();done()},fade)}
- const onKey=e=>{if(!el.isConnected){document.removeEventListener('keydown',onKey,true);return}if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();finish()}}
+ const onKey=e=>{if(!el.isConnected){document.removeEventListener('keydown',onKey,true);return}if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}} // swallowed so they don't act on the page behind; they don't skip
  document.addEventListener('keydown',onKey,true)
- el.addEventListener('click',finish)
  const tick=()=>{if(!el.isConnected){clearInterval(bootTimer);document.removeEventListener('keydown',onKey,true);return}
   const k=Math.min(1,(performance.now()-t0)/dur),n=Math.floor(k*20)
   bars.forEach((b,i)=>b.classList.toggle('on',i<n));p.textContent=steps[Math.min(steps.length-1,Math.floor(k*steps.length))]+'…'
   if(k>=1)finish()}
  clearInterval(bootTimer);bootTimer=setInterval(tick,50);tick()
- el.querySelector('.skip').focus({preventScroll:true})
+ el.tabIndex=-1;el.focus({preventScroll:true}) // keep keyboard focus off the desktop behind while it boots
 }
 // An original soft startup chime: rising 4-note arpeggio over a pad, with a short echo tail.
 function startupSound(quick){
