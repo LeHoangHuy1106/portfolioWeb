@@ -468,6 +468,7 @@ function contactLinks(){
  const phone=cfg.contactPhone||''
  const rows=[
   ['email',T('email'),cfg.contactEmail&&'mailto:'+cfg.contactEmail,cfg.contactEmail,cfg.contactEmail],
+  ['website',T('website'),cfg.website,cfg.website?cfg.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''):'',cfg.website],
   ['facebook','Facebook',cfg.facebookUrl,cfg.facebookUrl?cfg.facebookUrl.replace(/^https?:\/\/(www\.)?/,''):'',cfg.facebookUrl],
   ['telegram','Telegram',cfg.telegram&&'https://t.me/'+cfg.telegram,cfg.telegram&&'@'+cfg.telegram,cfg.telegram&&'@'+cfg.telegram],
   ['whatsapp','WhatsApp',cfg.whatsapp&&'https://wa.me/'+cfg.whatsapp,phone,cfg.whatsapp&&'+'+cfg.whatsapp],
