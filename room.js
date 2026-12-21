@@ -574,14 +574,17 @@ function keyTick(){
 setInterval(keyTick,120)
 document.addEventListener('visibilitychange',keyTick)
 
-// The developer talks now and then: a speech bubble above him on Home, one line every 10–20 s,
+// The developer talks now and then: a speech bubble above him on Home, shown 5 s, then 10–15 s of quiet,
 // shuffled so no line repeats until all have been said. Waits while the room is covered or the tab is hidden.
 let talkLines=(L(cfg.talk)||[]).filter(Boolean)
-let talkBag=[],talkTimer=0,talkHide=0,talkEl=null
+let talkBag=[],talkTimer=0,talkHide=0,talkEl=null,talkLast=-1
+const TALK_SHOW=5000,talkGap=()=>10000+Math.random()*5000 // each bubble stays 5 s, then 10–15 s of quiet
 function talkVisible(){return active==='home'&&!dlg.open&&!document.hidden&&!$('#intro')&&ready}
 function talkNext(){
- if(!talkBag.length)talkBag=talkLines.map((_,i)=>i).sort(()=>Math.random()-.5)
- return talkLines[talkBag.pop()]
+ if(!talkBag.length){ // shuffle all lines (Fisher–Yates); a new round never starts with the line just shown
+  talkBag=talkLines.map((_,i)=>i);for(let i=talkBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[talkBag[i],talkBag[j]]=[talkBag[j],talkBag[i]]}
+  if(talkBag.length>1&&talkBag[talkBag.length-1]===talkLast)[talkBag[0],talkBag[talkBag.length-1]]=[talkBag[talkBag.length-1],talkBag[0]]}
+ talkLast=talkBag.pop();return talkLines[talkLast]
 }
 function talkSchedule(ms){clearTimeout(talkTimer);if(talkLines.length)talkTimer=setTimeout(talkSay,ms)}
 function talkSay(){
@@ -598,11 +601,11 @@ function talkSay(){
  let dx=r.left<pad?pad-r.left:r.right>vw-pad?vw-pad-r.right:0
  talkEl.style.translate='calc(-50% + '+dx+'px) -100%'
  talkEl.style.setProperty('--tail',Math.round(-dx)+'px')
- clearTimeout(talkHide);talkHide=setTimeout(talkOut,Math.min(5000,3500+text.length*25))
- talkSchedule(10000+Math.random()*10000+Math.min(5000,3500+text.length*25))
+ clearTimeout(talkHide);talkHide=setTimeout(talkOut,TALK_SHOW)
+ talkSchedule(TALK_SHOW+talkGap())
 }
 function talkOut(){if(talkEl){talkEl.classList.add('out');setTimeout(()=>{if(talkEl.classList.contains('out'))talkEl.hidden=true},250)}}
-function talkReset(){clearTimeout(talkHide);talkOut();talkSchedule(10000+Math.random()*10000)}
+function talkReset(){clearTimeout(talkHide);talkOut();talkSchedule(talkGap())}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)talkOut()})
 talkSchedule(4000)
 
