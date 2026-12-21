@@ -361,12 +361,14 @@ function weather(){
  else {g.beginPath();g.rect(530,0,624,439);g.clip()}
  const x=tall?286:530,y=tall?740+Math.round((layout.h-1672)*.54):319,w=tall?390:622;
  const rainSize=fx.light?232:160
- g.globalAlpha=fx.light?.43:.75
+ g.globalAlpha=fx.light?.55:.9
  for(let i=x;i<x+w;i+=rainSize)for(let j=tall?190:0;j<y+170;j+=rainSize)sprite('motion','rain'+(frame%20),i,j,rainSize,rainSize)
- g.globalAlpha=.45
- for(let i=0;i<39;i++){
- let px=x+(i*137)%w,py=(i*113+frame*2)%y
- g.fillStyle='#b2edff';g.fillRect(px,py,1,5+i%6);g.fillRect(px-1,py+5+i%6,2,2)
+ // Hand-drawn drops in two layers: far (thin, short, slower) and near (2 px, longer, faster, brighter).
+ g.fillStyle='#b2edff'
+ const drops=fx.light?40:80
+ for(let i=0;i<drops;i++){
+  const near=i%2,len=near?12+i%8:8+i%5,px=x+(i*137)%w,py=(i*113+frame*(near?7:4))%(y+len)-len
+  g.globalAlpha=near?.62:.42;g.fillRect(px,py,near?2:1,len);g.fillRect(px-1,py+len,near?3:2,2)
  }
  g.fillStyle='#ffde90'
  for(let i=0;i<(fx.light?22:50);i++){g.globalAlpha=.14+.21*Math.sin(i+frame/3);g.fillRect(x+((i*103)%w)+Math.sin(frame*.55+i)*4,y+7+i*31%54,5+i%7,1.6)}

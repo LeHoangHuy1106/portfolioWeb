@@ -20,7 +20,7 @@
  32%{opacity:1;transform:scale(.82);animation-timing-function:steps(9)}
  100%{opacity:1;transform:none}
 }
-.rainFx{position:absolute;inset:-160px -160px 0 0;background:url(assets/intro/rain.webp);animation:lensRain 1s steps(12) infinite;opacity:.22}
+.rainFx{position:absolute;inset:-160px -160px 0 0;background:url(assets/intro/rain.webp);animation:lensRain .6s steps(12) infinite;opacity:.34}
 .lightFx .rainFx{display:none}
 @keyframes lensRain{to{transform:translate(-32px,160px)}}
 .flashFx{position:absolute;inset:0;z-index:2;background:#e6f7ff;opacity:0;animation:flashFx 65ms 3.95s steps(1)}
