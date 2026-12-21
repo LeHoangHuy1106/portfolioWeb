@@ -741,10 +741,21 @@ function newGamePop(n){
  dlg.onclosemodal=()=>box.stopTrailer()
  chime(535)
 }
+// Ad popup: only the game's banner picture over the dark backdrop. ✕ or the backdrop closes it;
+// the banner itself opens the game's "new game" popup (trailer, APK, game info).
+function adPop(n){
+ const b=(cfg.adBanners||[]).find(x=>x.game===n.game);if(!b)return newGamePop(n)
+ if(dlg.open)closeModal(true)
+ toggleMenu(false)
+ dlg.classList.add('adpop')
+ modal('<button class="adpopimg" data-adopen aria-label="'+esc(n.game)+'"><img src="'+esc(L(b.img))+'" alt="'+esc(n.game)+'" width="960" height="720" draggable="false"></button>')
+ dlg.querySelector('[data-adopen]').addEventListener('click',()=>{closeModal(true);newGamePop(n)})
+ chime(535)
+}
 // Auto-show on every page load, as soon as the room is visible (right after the intro), unless something else is open.
 ;(()=>{
  const n=(cfg.newGames||[]).find(x=>x.autoShow);if(!n)return
- const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)newGamePop(n)}
+ const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)adPop(n)}
  wait()
 })()
 // Device / browser Back steps back through the site instead of leaving it.
