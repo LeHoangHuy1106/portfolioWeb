@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
  stage=$('#stage'),home=$('#home'),page=$('#page'),dlg=$('#modal'),audio=$('#music');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let tall=false,mode='',layout,frame=0,wake=99,active='home',hover='',ready=false,muted=false;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=fx.motion.matches;
 function load(id,ext='png'){
  if(!bank[id]){let img=bank[id]=new Image();img.src='assets/'+id+'.'+ext}
  return bank[id].decode()
@@ -20,21 +20,21 @@ function icon(key,cls='',sheet='interface'){
 let msgTimer
 function notify(s){clearTimeout(msgTimer);$('#toast').textContent=s;$('#toast').classList.add('show');msgTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600)}
 let ac
-function chime(pitch=550,sec=.12,vol=.025){
- if(muted)return
+function chime(pitch=550,sec=.12,vol=.025,delay=0){
+ if(quietFX())return
  try{
  ac??=new (window.AudioContext||window.webkitAudioContext)()
  if(ac.state==='suspended')ac.resume()
- const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime
+ const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay
  o.type='triangle';o.frequency.value=pitch;v.gain.value=vol
- v.gain.exponentialRampToValueAtTime(.0001,t+sec);o.connect(v);v.connect(ac.destination);o.start();o.stop(t+sec)
+ v.gain.exponentialRampToValueAtTime(.0001,t+sec);o.connect(v);v.connect(effectsBus());o.start(t);o.stop(t+sec)
  }catch{}
 }
 // Synthesized "mi-aa-o": a sawtooth through a sweeping band-pass filter, pitch 520 -> 820 -> 430 Hz.
 // Quiet, silent when muted, at most one meow per 400 ms, pitch varies a little each time.
 let lastMeow=0
 function meow(){
- const now=performance.now();if(muted||now-lastMeow<400)return;lastMeow=now
+ const now=performance.now();if(quietFX()||now-lastMeow<400)return;lastMeow=now
  try{
  ac??=new (window.AudioContext||window.webkitAudioContext)()
  if(ac.state==='suspended')ac.resume()
@@ -45,14 +45,14 @@ function meow(){
  f.type='bandpass';f.Q.value=2.6
  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+.15);f.frequency.exponentialRampToValueAtTime(650,t+.48)
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.09,t+.05);v.gain.linearRampToValueAtTime(.07,t+.3);v.gain.exponentialRampToValueAtTime(.0001,t+.52)
- o.connect(f);f.connect(v);v.connect(ac.destination)
+ o.connect(f);f.connect(v);v.connect(effectsBus())
  o.start(t);lfo.start(t);o.stop(t+.55);lfo.stop(t+.55)
  }catch{}
 }
 function soundToggle(){
  muted=!muted;audio.muted=muted||musicMuted;$('#sound').classList.toggle('off',muted)
  $('#sound').title=muted?T('unmute'):T('mute');$('#sound').setAttribute('aria-pressed',String(muted))
- if(!muted)chime()
+ refreshFX();if(!muted)chime()
  updatePlayer()
 }
 $('#sound').onclick=soundToggle
@@ -80,13 +80,15 @@ roomLabels()
 map.onclick=e=>{const k=e.target.dataset.room;if(k){toggleMenu(false);act(k)}}
 home.addEventListener('pointerdown',e=>{if(!e.target.closest('#nav,#map'))toggleMenu(false)})
 function act(key){
+ if(fx.zooming)fx.settle()
  const cmd=points[key][1]
- if(cmd==='cat'){wake=0;draw();meow();return}
+ if(cmd==='gamedesk'||cmd==='skills'){fx.enter(cmd,key==='arcade'?'arcadeScreen':key);return}
+ if(cmd==='cat'){if(!reduced)wake=0;draw();meow();return}
  if(cmd==='lamp'){lit=!lit;draw();chime(lit?620:280);return}
  if(key==='developer')talkReset()
  if(key==='developer'&&!reduced){hiUntil=frame+4;chime(740,.12,.05);draw();setTimeout(()=>{hiUntil=0;show(cmd)},520);return}
- if(cmd==='swing'){swingIt(key);const ng=(cfg.newGames||[]).find(n=>n.painting===key);if(ng)setTimeout(()=>newGamePop(ng),380);return}
- if(cmd==='coffee'){steamUntil=frame+12;chime(880);return}
+ if(cmd==='swing'){if(!reduced)swingIt(key);const ng=(cfg.newGames||[]).find(n=>n.painting===key);if(ng)setTimeout(()=>newGamePop(ng),reduced?0:380);return}
+ if(cmd==='coffee'){if(!reduced)steamUntil=frame+12;chime(880);return}
  if(cmd.startsWith('game:')){openGameDesk(cmd.slice(5));return}
  show(cmd)
 }
@@ -109,7 +111,7 @@ function swingLoop(){
 function swingAngle(k){
  const t0=swings[k];if(t0===undefined)return 0
  const s=SWING,t=performance.now()-t0;if(t>s.ms)return 0
- const deg=reduced?1.2:s.deg
+ const deg=reduced?0:s.deg
  return deg*Math.PI/180*Math.exp(-3*t/s.ms)*Math.sin(2*Math.PI*t/s.period)
 }
 // Lamp off: the room goes dark, the three screens stay lit, and each gives off a gentle halo.
@@ -173,6 +175,12 @@ function screenHalo(f){
 // Sprites drawn after a screen and overlapping it would show through the screen cut-outs undarkened,
 // so they are drawn again on top with the night tint applied to their own pixels only.
 let frontKeys=null,frontKey='',shadeCv=null
+function traceScreens(){
+ for(const [k] of SCREENS){
+  const q=layout.polygons[k];if(!q)continue
+  g.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)g.lineTo(q[i],q[i+1]);g.closePath()
+ }
+}
 function redrawFront(f){
  const key=mode+'|'+layout.cam
  if(frontKey!==key){
@@ -188,18 +196,19 @@ function redrawFront(f){
  shadeCv??=document.createElement('canvas')
  const t=shadeCv.getContext('2d')
  for(const k of frontKeys){
-  let [x,y]=layout.pos[k],id=mode,key=k,sc=layout.sc?.[k]||1
-  if(k==='developer'){id=mode+'-type';key='type'+f%10;x-=4;y-=4}
-  const r=A[id].rects[key];if(!r)continue
+  let [x,y]=layout.pos[k],sc=layout.sc?.[k]||1
+  const [img,r,dx,dy]=k==='developer'||k==='chair'?roomFx.developer(f,k):[bank[mode],A[mode].rects[k],0,0]
+  if(!r)continue
+  x+=dx;y+=dy
   const w=Math.ceil(r[2]*sc),h=Math.ceil(r[3]*sc)
   if(shadeCv.width<w||shadeCv.height<h){shadeCv.width=Math.max(w,shadeCv.width);shadeCv.height=Math.max(h,shadeCv.height)}
-  t.globalCompositeOperation='source-over';t.clearRect(0,0,w,h);t.drawImage(bank[id],...r,0,0,w,h)
+  t.globalCompositeOperation='source-over';t.clearRect(0,0,w,h);t.drawImage(img,...r,0,0,w,h)
   t.globalCompositeOperation='source-atop';t.fillStyle=NIGHT;t.fillRect(0,0,w,h)
   g.drawImage(shadeCv,0,0,w,h,x,y,w,h)
  }
 }
 function zones(){
- let root=$('#zones');root.replaceChildren()
+ let root=$('#zones');hover='';root.replaceChildren()
  for(let [k,[title]] of Object.entries(points)){
   if(k!=='cat'&&!(layout.pos[k]&&layout.rects[k]))continue
   let [x,y]=layout.pos[k]||layout.polygons.cat, [,,w,h]=layout.rects[k]||layout.polygons.cat
@@ -211,12 +220,19 @@ function zones(){
   // Small objects sit above the big lamp/arcade boxes so they stay tappable.
   if(['sword','race','jet','cupCoffee','figure','mail'].includes(k))b.style.zIndex=2
   b.classList.toggle('right',x>layout.w*.72);b.classList.toggle('left',x<layout.w*.1)
-  b.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=k;draw()}}
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!fx.zooming){hover=k;soundFx('tick');draw()}}
   b.onpointerleave=b.onblur=()=>{hover='';draw()}
   b.onfocus=()=>{if(b.matches(':focus-visible')){hover=k;draw()}}
-  b.onclick=()=>{hover='';act(k)};root.append(b)
+  b.onclick=e=>{
+   if(!reduced&&e.pointerType==='touch'&&/Android/i.test(navigator.userAgent))navigator.vibrate?.(8)
+   hover='';act(k)
+  }
+  root.append(b)
+  if(k==='cat')roomFx.trackCat(b)
  }
 }
+stage.addEventListener('pointermove',roomFx.catNear)
+stage.addEventListener('pointerleave',roomFx.catNear)
 const vids={}
 // Screen videos live in the page as 2 px, almost transparent boxes behind the room: a video that is
 // detached or hidden can be throttled by the browser (stuttering frames on the canvas).
@@ -225,11 +241,11 @@ vidHost.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow
 document.body.append(vidHost)
 for(let [key,path] of Object.entries(cfg.videos))if(path){
  let v=vids[key]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src=path
- v.style.cssText='width:2px;height:2px';vidHost.append(v);v.play().catch(()=>{})
+ v.style.cssText='width:2px;height:2px';vidHost.append(v);if(!reduced)v.play().catch(()=>{})
  // Loop from memory: the clip is small, so once it is fully downloaded it plays from a blob. Jumping back
  // to the start then never waits on the network (servers without range requests made it freeze at each loop).
- fetch(path).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const t=v.currentTime,run=!v.paused;v.src=URL.createObjectURL(b)
-  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t%(v.duration||1)}catch{}if(run||active==='home')v.play().catch(()=>{})},{once:true})}).catch(()=>{})
+ fetch(path).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const t=v.currentTime;v.src=URL.createObjectURL(b)
+  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t%(v.duration||1)}catch{}if(!reduced&&active==='home')v.play().catch(()=>{})},{once:true})}).catch(()=>{})
 }
 // Each draw copies the current video frame once into a small canvas, and the warp reads from that copy
 // (the warp draws the picture in many small pieces; reading the video itself each time was the slow part).
@@ -277,7 +293,7 @@ const screenQuad={
 }
 const warpCaches={}
 function warpVideo(v,k='gameScreen',grow=3){
- if(!v)return false
+ if(!v||v.readyState<2||v.error)return false
  const key=mode+'|'+extra+'|'+(k==='gameScreen'?layout.pos.gameScreen:layout.polygons[k])
  let warpCache=warpCaches[k]
  if(warpCache?.key!==key){const q=screenQuad[k]();if(!q)return false;warpCache=warpCaches[k]={key,map:homo(q),q}}
@@ -285,11 +301,10 @@ function warpVideo(v,k='gameScreen',grow=3){
  // nor while the video is loading or if it fails.
  const qb=warpCache.q,cx=(qb[0][0]+qb[2][0])/2,cy=(qb[0][1]+qb[2][1])/2
  g.save();g.fillStyle='#000';g.beginPath();qb.forEach(([x,y],i)=>{const dx=Math.sign(x-cx)*grow,dy=Math.sign(y-cy)*grow;i?g.lineTo(x+dx,y+dy):g.moveTo(x+dx,y+dy)});g.closePath();g.fill();g.restore()
- if(v.readyState<2||v.error)return true
  const map=warpCache.map,q=warpCache.q,vw=v.videoWidth,vh=v.videoHeight,img=videoFrame(v,k)
  // cover: crop the video to the screen's aspect
  const qa=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])/Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1])
- let cw=vw,ch=vw/qa;if(ch>vh){ch=vh;cw=vh*qa}const ox=(vw-cw)/2,oy=(vh-ch)/2,N=8
+ let cw=vw,ch=vw/qa;if(ch>vh){ch=vh;cw=vh*qa}const ox=(vw-cw)/2,oy=(vh-ch)/2,N=fx.light?2:4
  g.save();g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.imageSmoothingEnabled=true
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N,S=(u,w)=>[ox+u*cw,oy+w*ch]
@@ -302,13 +317,17 @@ function warpVideo(v,k='gameScreen',grow=3){
 // While a screen video plays, redraw the whole room at the video's pace (~30 fps) so things in front of the monitor stay in front.
 let lastVid=0
 function videoLoop(t){
- if(active==='home'&&!document.hidden&&ready&&!reduced&&t-lastVid>=32){lastVid=t;draw()}
+ if(active==='home'&&!document.hidden&&ready&&!reduced&&t-lastVid>=(dlg.open?120:fx.light?47:32)){lastVid=t;draw()}
  requestAnimationFrame(videoLoop)
 }
-document.addEventListener('visibilitychange',()=>Object.values(vids).forEach(v=>document.hidden||active!=='home'||reduced?v.pause():v.play().catch(()=>{})))
-if(Object.keys(vids).length){
+document.addEventListener('visibilitychange',()=>{
+ Object.values(vids).forEach(v=>document.hidden||active!=='home'||reduced?v.pause():v.play().catch(()=>{}))
+ if(!document.hidden&&active==='home')draw()
+})
+const hasVideo=Object.keys(vids).length>0
+if(hasVideo){
  requestAnimationFrame(videoLoop)
- document.addEventListener('pointerdown',()=>{if(active==='home')Object.values(vids).forEach(v=>v.play().catch(()=>{}))})
+ document.addEventListener('pointerdown',()=>{if(!reduced&&active==='home')Object.values(vids).forEach(v=>v.play().catch(()=>{}))})
 }
 const snippet=[
  '// Saigon • world.js','const scene = new World();','const hero = scene.player;','','function tick(dt) {','  hero.update(dt);','  if (hero.isReady) {','    hero.cast("light");','  }','  world.draw();','}','','const sky = new Sky();','sky.stars = 180;','sky.rain = true;','scene.add(sky);','engine.run(tick);','','// Level 02','const map = loadMap(2);','hero.moveTo(98, 24);','hero.jump();','spawn("golem");','map.render();'
@@ -341,15 +360,17 @@ function weather(){
  if(tall){g.beginPath();g.moveTo(286,264);g.lineTo(678,192);g.lineTo(676,939+extra);g.lineTo(288,923+extra);g.clip()}
  else {g.beginPath();g.rect(530,0,624,439);g.clip()}
  const x=tall?286:530,y=tall?740+Math.round((layout.h-1672)*.54):319,w=tall?390:622;
- g.globalAlpha=.75
- for(let i=x;i<x+w;i+=160)for(let j=tall?190:0;j<y+170;j+=160)sprite('motion','rain'+(frame%20),i,j)
+ const rainSize=fx.light?232:160
+ g.globalAlpha=fx.light?.43:.75
+ for(let i=x;i<x+w;i+=rainSize)for(let j=tall?190:0;j<y+170;j+=rainSize)sprite('motion','rain'+(frame%20),i,j,rainSize,rainSize)
  g.globalAlpha=.45
  for(let i=0;i<39;i++){
  let px=x+(i*137)%w,py=(i*113+frame*2)%y
  g.fillStyle='#b2edff';g.fillRect(px,py,1,5+i%6);g.fillRect(px-1,py+5+i%6,2,2)
  }
  g.fillStyle='#ffde90'
- for(let i=0;i<50;i++){g.globalAlpha=.14+.21*Math.sin(i+frame/3);g.fillRect(x+((i*103)%w)+Math.sin(frame*.55+i)*4,y+7+i*31%54,5+i%7,1.6)}
+ for(let i=0;i<(fx.light?22:50);i++){g.globalAlpha=.14+.21*Math.sin(i+frame/3);g.fillRect(x+((i*103)%w)+Math.sin(frame*.55+i)*4,y+7+i*31%54,5+i%7,1.6)}
+ roomFx.street(x,y,w)
  g.restore()
  glow(tall?596:1012,tall?478+Math.round((layout.h-1672)*.54):28,6+Math.sin(frame*.55)*3,'#ff8366')
 }
@@ -370,8 +391,11 @@ function logo(x,y){
 }
 // Speech bubbles drawn on the canvas use the page font (Vietnamese font when lang=vi); the logo keeps Jersey.
 const canvasFont=()=>LANG==='vi'?"'SVN Determination',monospace":'Jersey,monospace'
+let clockSecond=-1
 function draw(){
  if(!ready)return
+ clockSecond=Math.floor(Date.now()/1000)
+ roomFx.update(performance.now())
  const f=frame,t=tall,breath=Math.round(Math.sin(f*.52)*1.4)
  g.drawImage(adaptiveBase||bank[mode+'-base'],0,0)
  weather()
@@ -379,28 +403,30 @@ function draw(){
   if(k==='sound'||k==='full')continue
   let [x,y]=layout.pos[k]
   if(!['cup','shelf','board','sword','race','jet','logo'].includes(k))y+=extra
-  let hl=k===hover
+  let hl=k===hover||k===roomFx.hint
   g.save()
   const sa=swingAngle(k)
   if(sa){const sc=layout.sc?.[k]||1,[,,w,h]=layout.rects[k],px=x+w*sc/2,py=y+2
    g.translate(px,py);g.rotate(sa);g.translate(-px,-py)}
-  if(hl){g.shadowColor='#ffd777';g.shadowBlur=14;g.filter='brightness(1.16)'}
-  if(k==='developer'){
-    sprite(mode+'-type','type'+f%10,x-4,y-4)
+  if(hl){g.shadowColor='#ffd777';g.shadowBlur=fx.light?7:14;if(!fx.light)g.filter='brightness(1.16)'}
+  if(k==='developer'||k==='chair'){
+    const [img,r,dx,dy]=roomFx.developer(f,k)
+    g.drawImage(img,...r,x+dx,y+dy,r[2],r[3])
   }else if(k==='logo')logo(!tall&&artTop>40?x+478:x,y+(tall?0:artTop)) // cropped wide view: the wall corner is gone, so the logo moves onto the window's top-left
   else if(layout.sc?.[k])sprite(mode,k,x,y,layout.rects[k][2]*layout.sc[k],layout.rects[k][3]*layout.sc[k])
   else sprite(mode,k,x,y)
   g.restore()
-  if(k==='codeScreen')code()
-  if(k==='gameScreen'&&!reduced&&!warpVideo(vids.pc))screenVideo(k,vids.pc)
-  if(hl&&layout.polygons[k]){const q=layout.polygons[k];g.save();g.translate(0,extra);g.beginPath();g.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)g.lineTo(q[i],q[i+1]);g.closePath();g.fillStyle='#ffd7771f';g.fill();g.lineWidth=4;g.strokeStyle='#ffd777';g.shadowColor='#ffd777';g.shadowBlur=14;g.stroke();g.restore()}
-  if(k==='arcadeScreen'&&vids.arcade&&(reduced||!warpVideo(vids.arcade,k,2)))screenVideo(k,vids.arcade)
+  if(k==='keyboard')roomFx.keyboard()
+  if(k==='board')roomFx.clock()
+  if(k==='codeScreen'){roomFx.monitor();code()}
+  if(k==='gameScreen'&&!warpVideo(vids.pc))screenVideo(k,vids.pc)
+  if(hl&&layout.polygons[k]){const q=layout.polygons[k];g.save();if(!['board','sword','race','jet'].includes(k))g.translate(0,extra);g.beginPath();g.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)g.lineTo(q[i],q[i+1]);g.closePath();g.fillStyle='#ffd7771f';g.fill();g.lineWidth=4;g.strokeStyle='#ffd777';g.shadowColor='#ffd777';g.shadowBlur=14;g.stroke();g.restore()}
+  if(k==='arcadeScreen'&&vids.arcade&&!warpVideo(vids.arcade,k,2))screenVideo(k,vids.arcade)
+  if(k==='arcadeScreen'||k==='codeScreen'||k==='gameScreen')roomFx.screen(k)
  }
- let cat=wake<20?'wake'+String(wake).padStart(2,'0'):'sleep0'+f%10
- g.save();g.translate(0,extra);g.save();g.fillStyle='#110d1799';g.beginPath();g.ellipse(t?789+TALL_MOVE.cat[0]:1424,t?1425+TALL_MOVE.cat[1]:849,106,19,0,0,7);g.fill()
- if(hover==='cat'){g.shadowColor='#ffe598';g.shadowBlur=14}
- sprite('cat',cat,t?667+TALL_MOVE.cat[0]:1285,t?1312+TALL_MOVE.cat[1]:750,t?248:249,t?140:131)
- if(wake<6){const bx=t?820+TALL_MOVE.cat[0]:1440,by=t?1290+TALL_MOVE.cat[1]:728;g.font='26px '+canvasFont();g.textAlign='center';g.fillStyle='#fff3d3';g.strokeStyle='#171c36';g.lineWidth=3
+ g.save();g.translate(0,extra);g.save()
+ const [bx,by]=roomFx.cat()
+ if(wake<6){g.font='26px '+canvasFont();g.textAlign='center';g.fillStyle='#fff3d3';g.strokeStyle='#171c36';g.lineWidth=3
   g.beginPath();g.roundRect?g.roundRect(bx-44,by-34,88,38,10):g.rect(bx-44,by-34,88,38);g.moveTo(bx-10,by+4);g.lineTo(bx-18,by+16);g.lineTo(bx+2,by+4);g.fill();g.stroke()
   g.fillStyle='#171c36';g.fillText(T('meow'),bx,by-7);g.textAlign='start'}
  g.restore()
@@ -412,18 +438,22 @@ function draw(){
  if(!lit){
   // Lamp off: a deep night tint over the room, with the three screens cut out so they stay bright.
   g.save();g.beginPath();g.rect(0,-extra,canvas.width,canvas.height)
-  for(const [k] of SCREENS){const q=layout.polygons[k];if(!q)continue;g.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)g.lineTo(q[i],q[i+1]);g.closePath()}
+  traceScreens()
   g.fillStyle=NIGHT;g.fill('evenodd');g.restore()
-  redrawFront(f) // the developer, chair etc. in front of a screen get the same darkness
+  // Relight only the holes cut out for the monitors. Otherwise the full body
+  // would be painted a second time over the chair and its armrests.
+  g.save();g.beginPath();traceScreens();g.clip();redrawFront(f);g.restore()
  }
  else glow(t?321:550,t?859:420,115+breath*4,'#ffac453d')
+ roomFx.dust()
  lampOff()
- screenHalo(f)
- glow(t?498:793,(t?963:478)+breath,12+breath,'#54ffc683')
+ if(!fx.light||!lit)screenHalo(f)
+ if(!roomFx.stretching)glow(t?493:793,(t?963:478)+breath,12+breath,'#54ffc683')
  glow(t?160:252,t?1139:619,6+Math.cos(f)*2,'#ff5555ce')
  if(f%40<20)sprite('motion','shine'+f%20,t?765:1270,t?383+Math.round((layout.h-1672)*.54)-extra:134,37,37)
  if(!audio.paused&&!muted){const rs=t?layout.sc?.radio||1:1;sprite('motion','eq'+f%20,t?layout.pos.radio[0]+137*rs:205,t?layout.pos.radio[1]+97*rs:843,t?81*rs:70,t?28*rs:19)}
  g.restore()
+ roomFx.label()
 }
 
 let extra=0,adaptiveBase=null,req=0,cam=null
@@ -462,7 +492,7 @@ function arrangeTall(m){
  keys.forEach(k=>{const w=m.rects[k][2]*ps;put(k,Math.max(L+6,wallMid-w/2),y,ps);y+=m.rects[k][3]*ps+gap})
  // Right brick wall: shelf + trophy, corkboard, mailbox, plant, shrunk to fit beside the window.
  const fit=(k,sc,x)=>put(k,Math.min(x??m.pos[k][0],right-8-m.rects[k][2]*sc),m.pos[k][1],sc)
- fit('shelf',.75);fit('cup',1);fit('board',.72,m.pos.board[0]);fit('mail',.9,m.pos.mail[0]-40);fit('plantRight',.8)
+ fit('shelf',.75);fit('cup',1);fit('mail',.9,m.pos.mail[0]-40);fit('plantRight',R<70?1:.8)
  // Radio raised onto the floor in view; cat toward the middle of the rug.
  put('radio',L+10,bot-14-m.rects.radio[3]*.78,.78)
  m.polygons.cat=[m.polygons.cat[0]+TALL_MOVE.cat[0],m.polygons.cat[1]+TALL_MOVE.cat[1],m.polygons.cat[2],m.polygons.cat[3]]
@@ -473,17 +503,25 @@ const WIDE_KEEP=[92,912]
 let artTop=0
 async function resize(){
  const id=++req,portrait=innerWidth<innerHeight,next=portrait?'tall':'wide',l=A[next]
+ // Keep the old stage at its own aspect ratio while the other orientation decodes.
+ if(mode!==next){
+  await Promise.all([load(next),load('developer-'+next,'webp'),load(next+'-base','webp'),load('motion'),load('cat')])
+  if(req!==id)return
+ }
  let scale,free=0,width,height
  if(portrait){
   // Phone camera: crop the roof, the bottom table edge and a little of each side so the
   // interactive part of the room fills the screen. Very tall phones get a stretched window band.
   const r=innerWidth/innerHeight,BOT=1515
   // Visible art: ~600-680px wide (1.4-1.55x the full 941px room), about 1300px tall on tall phones.
-  let vw=Math.max(600,Math.min(680,1300*r)),vh=vw/r,top=BOT-vh
+  // A tablet needs more of the art width to keep the shelf, clock and rug in view together.
+  const vw=Math.max(600,Math.min(680,1300*r),Math.min(l.w,1200*r))
+  const vh=Math.max(1200,vw/r)
+  let top=BOT-vh
   if(top<0){free=Math.min(440,Math.round(-top));top=0}
   const L=Math.round((l.w-vw)*.57),R=Math.round(l.w-vw-L)
-  scale=innerWidth/vw;width=l.w*scale;height=(l.h+free)*scale
-  cam={L,R,c:L,top:Math.round(top),bot:BOT}
+  scale=innerHeight/vh;width=l.w*scale;height=(l.h+free)*scale
+  cam={L,R,c:L-Math.max(0,(innerWidth-width)/scale/2),top:Math.round(top),bot:BOT}
  }else{
   // Landscape: fill the width. On screens wider than the art, crop the top/bottom, but never past
   // WIDE_KEEP (paintings' tops down to the rug/cat); beyond that, thin side bars. Narrower screens keep the whole art.
@@ -502,14 +540,14 @@ async function resize(){
  stage.style.transform=cam?'translate('+(-cam.c*scale)+'px,'+(-cam.top*scale)+'px)':wideCrop?'translate('+Math.round((innerWidth-width)/2)+'px,'+Math.round(-artTop*scale)+'px)':''
  home.style.setProperty('--bg','url(assets/'+next+'-base.webp)')
  home.style.setProperty('--top',cam||wideCrop?'0px':Math.max(0,(innerHeight-height)/2)+'px')
- home.style.setProperty('--right',cam?'0px':Math.max(0,(innerWidth-width)/2)+'px')
+ home.style.setProperty('--right',Math.max(0,(innerWidth-width)/2)+'px')
+ roomFx.setScale(scale)
  if(!portrait&&mode===next&&ready)draw() // the logo follows the crop
  if(mode===next&&ready&&layout.h===l.h+free&&(!cam||layout.cam===cam.L+','+cam.R+','+cam.top))return
  ready=false
- await Promise.all([load(next),load(next+'-type'),load(next+'-base','webp'),load('motion'),load('cat')])
- if(req!==id)return
  mode=next;layout=l;tall=portrait;extra=0;adaptiveBase=null;if(free>0)[layout,extra]=extendPortrait(l,free)
- if(portrait)layout=arrangeTall(layout===l?JSON.parse(JSON.stringify(l)):layout)
+ if(layout===l)layout=JSON.parse(JSON.stringify(l))
+ layout=roomFx.fitWall(portrait?arrangeTall(layout):layout)
  canvas.width=l.w;canvas.height=layout.h;zones()
  $('#sound').innerHTML=icon('sound','',mode);$('#full').innerHTML=icon('full','',mode)
  ready=true;draw()
@@ -521,7 +559,7 @@ setInterval(()=>{
  if(active==='home'){
   if(!reduced)frame++
   if(wake<20)wake++
-  if(!reduced||wake<=20)draw()
+  if(!hasVideo&&!reduced||reduced&&clockSecond!==Math.floor(Date.now()/1000))draw()
  }
 },200)
 
@@ -530,11 +568,11 @@ setInterval(()=>{
 // Effects have their own fixed level; only the room speaker (master mute) silences them. ----
 let keyBus=null,keyNoise=null,keyNext=0,keyLeft=0,keyLive=false,keyBuf=null,keyLoad=null,keySrc=null,keyLp=null
 const KEY_LEVEL={rec:.35,synth:.1} // fixed effect levels, independent of the music volume
-function keysAudible(){return !muted&&active==='home'&&!dlg.open&&!document.hidden&&!document.getElementById('intro')&&ac&&ac.state==='running'}
+function keysAudible(){return !muted&&!roomFx.stretching&&active==='home'&&!dlg.open&&!document.hidden&&!document.getElementById('intro')&&ac&&ac.state==='running'}
 function keyChain(){
  if(keyBus)return
  keyBus=ac.createGain();keyBus.gain.value=0
- const lp=keyLp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;keyBus.connect(lp);lp.connect(ac.destination)
+ const lp=keyLp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;keyBus.connect(lp);lp.connect(effectsBus())
  keyLoad=fetch('media/keyboard.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{keyBuf=b;keyLp.frequency.value=14000}).catch(()=>{keyBuf=false})
  keyNoise=ac.createBuffer(1,Math.round(ac.sampleRate*.08),ac.sampleRate)
  const d=keyNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1

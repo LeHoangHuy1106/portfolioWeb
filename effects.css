@@ -1,0 +1,112 @@
+/* Interactive areas stay where they are. The room handles its own hover labels. */
+#zones .zone::after{display:none}
+@media(hover:hover){#zones:has(.zone:is(:hover,:focus-visible)) .talk{visibility:hidden}}
+:is(button,a[href],[role=button],input[type=range],.ngplayer video,[data-dot]),:is(button,a[href],[role=button]) *{
+ cursor:url(assets/cursor/hand48.png) 19 1,pointer!important
+}
+#intro,#intro *,#page .skboot,#page .skboot *{cursor:url(assets/cursor/wait48.png) 24 24,wait!important}
+.staticFx,.rainFx,.flashFx,.introMeter,.adview::after,.marqueeFx,.levelsFx,.letterFx,.copiedFx,.newb::after,.gdshots button::after{pointer-events:none}
+.staticFx{position:fixed;z-index:50;left:0;top:0;width:120%;height:120%;image-rendering:pixelated}
+#modal.closing{pointer-events:none;animation:none}
+#modal.closing::backdrop{animation:dimOut 145ms steps(3) both}
+@keyframes dimOut{to{opacity:0}}
+
+/* Intro. Reuse the streaks from the room's rain atlas. */
+#intro .introtitle{animation:crtTitle 1.08s steps(1) both;opacity:1}
+@keyframes crtTitle{
+ 0%{opacity:.07;transform:scale(.82)}
+ 9%,20%{opacity:.78}
+ 14%,24%{opacity:.28}
+ 32%{opacity:1;transform:scale(.82);animation-timing-function:steps(9)}
+ 100%{opacity:1;transform:none}
+}
+.rainFx{position:absolute;inset:-160px -160px 0 0;background:url(assets/intro/rain.webp);animation:lensRain 1s steps(12) infinite;opacity:.22}
+.lightFx .rainFx{display:none}
+@keyframes lensRain{to{transform:translate(-32px,160px)}}
+.flashFx{position:absolute;inset:0;z-index:2;background:#e6f7ff;opacity:0;animation:flashFx 65ms 3.95s steps(1)}
+@keyframes flashFx{from{opacity:.34}to{opacity:0}}
+.introMeter{
+ --cell:clamp(12px,2.4vmin,23px);
+ position:absolute;top:calc(100% + .23em);left:50%;translate:-50% 0;
+ width:calc(var(--cell)*10);height:calc(var(--cell) - 4px);
+ background:#071830;box-shadow:0 0 0 5px #071830,0 0 0 7px #d29457,0 5px 0 8px #27162a
+}
+.introMeter::before,.introMeter::after{content:'';position:absolute;inset:0}
+.introMeter::before{background:#ffdc80;box-shadow:inset 0 -3px #de8544;transform-origin:left;animation:cells 4s steps(10,jump-start) both}
+.introMeter::after{background:repeating-linear-gradient(90deg,#071830 0 2px,transparent 2px calc(var(--cell) - 2px),#071830 calc(var(--cell) - 2px) var(--cell))}
+@keyframes cells{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Desktop and game viewer. */
+.inverting{position:relative}
+.inverting::after{content:'';position:absolute;inset:0;background:white;opacity:0;mix-blend-mode:difference;animation:invertName .17s steps(1) 2;pointer-events:none}
+@keyframes invertName{50%{opacity:1}}
+.skboot p{white-space:pre-line;min-height:3.75em;line-height:1.25}
+.skboot p::after{content:'█';margin-left:.2em}
+.skboot p::after,#time span{animation:blinkBlock 1s steps(1) infinite}
+@keyframes blinkBlock{50%{opacity:.17}}
+.adreel .adtrack{transition:transform .34s steps(6)}
+.adview::after,.gdshots button::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffe094;animation:rimGlow 3.6s steps(5) infinite alternate}
+@keyframes rimGlow{from{opacity:.06}to{opacity:.78}}
+.gthumb .gbadges .newb{position:relative;inset:auto;overflow:hidden;animation:none}
+.newb::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#fff7bca6 45%,transparent 63%);animation:badgeGleam 3s steps(8) infinite}
+@keyframes badgeGleam{0%,79%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.gdshots button{position:relative}
+.gdshots button::after{display:none}
+.gdshots button:is(:hover,:focus-visible)::after{display:block;animation-duration:.48s;animation-direction:alternate-reverse}
+.gdshots button.current{border-color:#ffd36b;outline:2px solid #ffdb7e;outline-offset:1px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .dicon>:first-child,.file>:first-child,.pinboard .polaroid{transition:transform .16s steps(3)}
+ .dicon:hover>:first-child,.file:hover>:first-child{transform:translateY(-3px)}
+ .dicon:active>:first-child,.file:active>:first-child{transform:none}
+ .pinboard .polaroid:hover{transform:rotate(4deg)}
+ .gdlink.gold:hover{animation:gdNudge .23s steps(2)}
+}
+@keyframes gdNudge{0%,100%{transform:translateY(-2px)}33%{transform:translate(-1px,-2px)}66%{transform:translate(1px,-2px)}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.btn,.close):active{transform:translateY(2px);translate:none;box-shadow:inset 0 0 0 2px currentColor,0 1px #031024;animation:none}
+ button:active:not(.zone,.btn,.close,.adnav,.adslide,.lbprev,.lbnext,.lbclose){translate:0 2px}
+}
+
+/* Pinboard, spotlight, radio and contact. */
+.pinboard :is(.polaroid,.pile,.actions){animation:pinDrop .34s steps(6) backwards}
+.pinboard .pile{animation-delay:.09s}
+.pinboard .actions{animation-delay:.18s}
+@keyframes pinDrop{
+ from{transform:translateY(-32px) rotate(-3deg);opacity:0}
+ 60%{transform:translateY(4px) rotate(1.6deg);opacity:1}
+ 82%{transform:translateY(-2px) rotate(-.7deg)}
+ to{transform:none}
+}
+.marqueeFx{position:absolute;inset:0;z-index:4;overflow:hidden;opacity:.9}
+.marqueeFx i{position:absolute;display:block;background:repeating-linear-gradient(90deg,#ffefab 0 5px,transparent 5px 24px)}
+.marqueeFx i:nth-child(odd){left:-24px;right:-24px;height:3px;animation:marqueeX 1.5s steps(6) infinite}
+.marqueeFx i:nth-child(even){top:-24px;bottom:-24px;width:3px;background:repeating-linear-gradient(#ffefab 0 5px,transparent 5px 24px);animation:marqueeY 1.5s steps(6) infinite}
+.marqueeFx i:first-child{top:0}
+.marqueeFx i:nth-child(2){right:0}
+.marqueeFx i:nth-child(3){bottom:0;animation-direction:reverse}
+.marqueeFx i:nth-child(4){left:0;animation-direction:reverse}
+.ngplayer.playing .marqueeFx{opacity:.2}
+.ngplayer:fullscreen .marqueeFx{display:none}
+@keyframes marqueeX{to{transform:translateX(24px)}}
+@keyframes marqueeY{to{transform:translateY(24px)}}
+.levelsFx{display:flex;align-items:end;justify-content:center;gap:3px;height:14px;margin:.6em auto .24em}
+.levelsFx i{width:5px;height:100%;background:var(--mint);transform:scaleY(.16);transform-origin:bottom}
+.playing+.levelsFx i{animation:levelsFx .56s steps(4) infinite alternate}
+.levelsFx i:nth-child(2n){animation-delay:-.26s}
+.levelsFx i:nth-child(3n){animation-delay:-.47s;background:#ffda80}
+.levelsFx i:nth-child(4n){animation-duration:.38s}
+.levelsFx i:nth-child(5n){animation-delay:-.14s}
+@keyframes levelsFx{to{transform:scaleY(1)}}
+.letterFx{position:relative}
+.letterFx>span:last-child{position:absolute;inset:0 0 48%;overflow:hidden;transform-origin:top;animation:envelope .84s steps(6) .15s}
+@keyframes envelope{42%,78%{transform:rotateX(154deg)}}
+.copiedFx{position:absolute;z-index:8;background:#041c33;color:#ffdf87;padding:3px 8px;border:2px solid var(--mint)}
+@media(max-aspect-ratio:1/1){
+ #modal.audiopop .levelsFx{margin:.5em auto .2em;height:11px}
+ #modal.audiopop .turntable :is(h2,p){margin-block:.21em}
+ #modal.audiopop .playerDisc{width:min(34vw,16dvh)}
+ #modal.audiopop #tracks{max-height:29dvh}
+}
+@media(prefers-reduced-motion:reduce){
+ .flashFx,.rainFx,.introMeter,.newb::after,.adview::after{display:none}
+}

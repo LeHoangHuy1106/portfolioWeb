@@ -12,15 +12,29 @@ function modal(html){
  dlg.innerHTML='<button aria-label="'+T('close')+'" class="close" data-close>×</button>'+html
  dlg.showModal()
 }
-function closeModal(){if(dlg.onclosemodal){const f=dlg.onclosemodal;dlg.onclosemodal=null;f()}dlg.close();dlg.innerHTML='';dlg.className=''}
+let closingModal
+function clearModal(){
+ closingModal=null
+ if(dlg.onclosemodal){const f=dlg.onclosemodal;dlg.onclosemodal=null;f()}
+ dlg.close();dlg.innerHTML='';dlg.className=''
+ refreshFX()
+}
+function closeModal(immediate=false){
+ if(!dlg.open)return
+ if(immediate||reduced){closingModal?.cancel();clearModal();return}
+ if(closingModal)return
+ dlg.classList.add('closing')
+ const end=innerWidth<700?'translateY(104%)':'scale(.84)'
+ closingModal=fx.animate(dlg,[{transform:'none',opacity:1},{transform:end,opacity:0}],145,3,clearModal)
+}
 dlg.addEventListener('click',e=>{if(e.target===dlg){let b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}})
 dlg.oncancel=e=>{e.preventDefault();if(!hideShot())closeModal()}
 function show(where){
- hideShot()
- if(where==='radio'){toggleMenu(false);if(dlg.open)closeModal();radio();chime(535);return}
- if(where==='contact'){toggleMenu(false);if(dlg.open)closeModal();contactPop();chime(535);return}
- if(where==='about'){toggleMenu(false);if(dlg.open)closeModal();about();chime(535);return}
- if(dlg.open)closeModal()
+ fx.settle();hideShot()
+ if(where==='radio'){toggleMenu(false);if(dlg.open)closeModal(true);radio();chime(535);return}
+ if(where==='contact'){toggleMenu(false);if(dlg.open)closeModal(true);contactPop();chime(535);return}
+ if(where==='about'){toggleMenu(false);if(dlg.open)closeModal(true);about();chime(535);return}
+ if(dlg.open)closeModal(true)
  toggleMenu(false)
  clearInterval(bootTimer);clearInterval(clockTimer)
  if(active==='home')prevFocus=document.activeElement
@@ -29,9 +43,9 @@ function show(where){
  home.hidden=where!=='home';page.hidden=where==='home'
  $$('#page .ngplayer').forEach(b=>b.stopTrailer?.())
  page.className=where;page.innerHTML='';page.scrollTop=0
- Object.values(vids).forEach(v=>where==='home'?v.play().catch(()=>{}):v.pause())
+ Object.values(vids).forEach(v=>where==='home'&&!reduced?v.play().catch(()=>{}):v.pause())
  chime(where==='home'?345:535)
- if(where==='home'){draw();if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});return}
+ if(where==='home'){draw();fx.leave();if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});return}
  const render={gamedesk,skills,projects}[where]
  render()
  page.querySelector('button')?.focus({preventScroll:true})
@@ -59,23 +73,25 @@ onLang(()=>{
   clearInterval(bootTimer);clearInterval(clockTimer);$$('.skboot').forEach(e=>e.remove())
   langRerender=noBoot=true
   $$('#page .ngplayer').forEach(b=>b.stopTrailer?.())
-  try{page.innerHTML='';({gamedesk,skills}[active])()}finally{langRerender=noBoot=false}
-  wins.forEach(w=>w.el.remove());wins=[]
-  for(const k of keep){
-   const id=k.id,n=id.slice(1)
-   if(id[0]==='f')openFolderWin(+n,false)
-   else if(id[0]==='g')openGameWin(+n)
-   else if(id[0]==='s'){const [f,j]=n.split('-').map(Number);openNote(f,j)}
-   const w=getWin(id);if(!w)continue
-   w.el.style.cssText=k.css;w.el.classList.toggle('max',k.max);if(k.min){w.min=true;w.el.hidden=true}
-  }
+  try{
+   page.innerHTML='';({gamedesk,skills}[active])()
+   wins.forEach(w=>w.el.remove());wins=[]
+   for(const k of keep){
+    const id=k.id,n=id.slice(1)
+    if(id[0]==='f')openFolderWin(+n,false)
+    else if(id[0]==='g')openGameWin(+n)
+    else if(id[0]==='s'){const [f,j]=n.split('-').map(Number);openNote(f,j)}
+    const w=getWin(id);if(!w)continue
+    w.el.style.cssText=k.css;w.el.classList.toggle('max',k.max);if(k.min){w.min=true;w.el.hidden=true}
+   }
+  }finally{langRerender=noBoot=false}
   syncWins();if(start)toggleStart(true)
   page.querySelector('[data-lang]')?.focus({preventScroll:true})
  }else if(active==='projects')projects()
  if(dlg.open){
   const c=dlg.classList,top=sheetOrder[0]
   const again=c.contains('aboutpop')?()=>{about();if(top)frontSheet(top)}:c.contains('contactpop')?contactPop:c.contains('audiopop')?radio:c.contains('newgame')&&lastNg?()=>newGamePop(lastNg):null
-  if(again){closeModal();again();dlg.querySelector('[data-lang]')?.focus()}
+  if(again){closeModal(true);again();dlg.querySelector('[data-lang]')?.focus()}
  }
 })
 const isSoon=v=>v.status==='coming'
@@ -97,7 +113,7 @@ function lightbox(){
   const sw=land?s*a:s,sh=land?s:s/a
   ph.classList.toggle('land',land);ph.style.setProperty('--sb',(s*SB).toFixed(1)+'px');ph.style.setProperty('--eb',(s*EB).toFixed(1)+'px');ph.style.setProperty('--s',s.toFixed(1)+'px')
   img.style.width=Math.round(sw)+'px';img.style.height=Math.round(sh)+'px';img.style.objectFit='fill'}
- lb.fit=fit;img.onload=fit;new ResizeObserver(fit).observe(win)
+ lb.fit=fit;new ResizeObserver(fit).observe(win)
  lb.addEventListener('click',e=>{if(e.target===lb)hideShot()})
  let sx=null
  lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true})
@@ -106,16 +122,29 @@ function lightbox(){
 }
 const openShot=()=>$('.win>.lightbox:not([hidden])')
 function showShot(j){
- const v=cfg.games[lastCard],g=v?.gallery||[],n=g.length;if(!n)return;shotIndex=(j+n)%n
+ const v=cfg.games[lastCard],g=v?.gallery||[],n=g.length;if(!n)return
+ const direction=Math.sign(j-shotIndex);shotIndex=(j+n)%n
  const lb=lightbox();if(!lb)return
  const img=lb.querySelector('.shot'),one=n<2
- lb.hidden=false;img.src=g[shotIndex];if(img.complete)lb.fit()
+ const opening=lb.hidden,ph=lb.querySelector('.phone')
+ const thumb=lb.parentNode.querySelector('[data-gshot="'+lastCard+'-'+shotIndex+'"]')
+ lb.parentNode.querySelector('.gdshots .current')?.classList.remove('current')
+ thumb?.classList.add('current')
+ lb.hidden=false;lb.motion?.cancel()
+ const reveal=()=>{
+  if(lb.hidden||!img.naturalWidth)return
+  img.onload=null;lb.fit()
+  lb.motion=opening?fx.fly(ph,thumb,true):fx.animate(ph,[
+   {transform:'translateX('+direction*13+'%)',opacity:.35},{transform:'none',opacity:1}
+  ],135,3)
+ }
+ img.onload=reveal;img.src=g[shotIndex];if(img.complete)reveal()
  lb.querySelector('.lbcount').textContent=one?'':(shotIndex+1)+' / '+n
  lb.querySelector('.lbprev').hidden=lb.querySelector('.lbnext').hidden=one
  for(const k of [1,-1])new Image().src=g[(shotIndex+k+n)%n]
  lb.querySelector('.lbclose').focus({preventScroll:true})
 }
-function hideShot(){const lb=openShot();if(lb){lb.hidden=true;return true}return false}
+function hideShot(){const lb=openShot();if(lb){lb.motion?.cancel();lb.hidden=true;return true}return false}
 function projects(){
  page.innerHTML=topbar(T('projects'))+'<div class="projectList">'+cfg.games.map((v,i)=>'<button data-project="'+i+'">'+cover(v)+'<div><h2>'+esc(v.name)+'</h2><p>'+esc(G(v.genre))+'</p></div><b>→</b></button>').join('')+'</div>'
 }
@@ -131,20 +160,23 @@ function deskShell(title,listLabel,iconsHtml,menuHtml){
  return '<h1 class="vh">'+title+'</h1><div class="monwrap"><div class="monitor"><div class="screen"><div class="desktop" id="desk"><div class="dicons" role="list" aria-label="'+esc(listLabel)+'">'+iconsHtml+'</div></div><div class="taskbar"><button class="tpwr" data-off aria-label="'+T('shutDown')+'" title="'+T('backToRoom')+'"><i aria-hidden="true">⏻</i></button><button id="startBtn" class="start" aria-expanded="false" aria-controls="startMenu">'+icon('pad')+'<b>'+T('start')+'</b></button><div class="tasks" id="tasks" role="toolbar" aria-label="'+T('openWindows')+'"></div><span class="tray">'+langBtn('traylang')+'<i aria-hidden="true">▂▄▆</i><time id="time"></time></span><div id="startMenu" class="win startmenu" hidden><b class="smhead">'+esc(title)+'</b>'+menuHtml+'<hr><button data-go="radio">'+icon('tape')+'<span>'+T('audio')+'</span></button><button data-go="home"><i class="smglyph">←</i><span>'+T('backToRoom')+'</span></button></div></div></div><button class="pwr" data-off aria-label="'+T('shutDown')+'" title="'+T('backToRoom')+'"></button></div></div>'
 }
 // Pixel burst + tiny tick wherever the pointer presses, on every page (never blocks the click).
-function tapFx(e){
+function tapFx(e,burst=false){
  if(e.button>0)return
- chime(1320,.025,.012)
+ if(!burst)chime(1320,.025,.012)
  if(reduced)return
  const host=dlg.open?dlg:document.body,box=host===dlg?dlg.getBoundingClientRect():{left:0,top:0},fx=document.createElement('span');fx.className='tapfx'
  fx.style.left=(e.clientX-box.left+(host===dlg?dlg.scrollLeft:0))+'px';fx.style.top=(e.clientY-box.top+(host===dlg?dlg.scrollTop:0))+'px'
- fx.innerHTML='<b></b>'+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4,d=k%2?13:18;return '<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--c:'+TONES[k%4]+'"></i>'}).join('')
+ fx.innerHTML='<b></b>'+Array.from({length:burst?16:8},(_,k)=>{const a=k*Math.PI/(burst?8:4),d=burst?(k%2?47:63):k%2?13:18;return '<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--c:'+(burst?'#ffe093':TONES[k%4])+'"></i>'}).join('')
  host.append(fx);setTimeout(()=>fx.remove(),360)
 }
 document.addEventListener('pointerdown',tapFx,true)
 function deskInit(){
  wins=[];startOpen=false
- const clock=()=>{const t=$('#time');if(t)t.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
- clock();clockTimer=setInterval(clock,15000)
+ const clock=()=>{
+  const t=$('#time'),now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
+  if(t&&t.textContent!==now)t.innerHTML=now.replace(':','<span>:</span>')
+ }
+ clock();clockTimer=setInterval(clock,1000)
  const desk=$('#desk')
  desk.addEventListener('pointerdown',e=>{if(startOpen)toggleStart(false);lastPtr=e.pointerType||'mouse';const w=e.target.closest('.win');if(w)focusWin(w.dataset.win)})
  desk.addEventListener('click',deskClick)
@@ -154,7 +186,7 @@ function deskInit(){
  desk.addEventListener('pointerdown',dragStart)
  $('#startBtn').onclick=()=>toggleStart()
  $('#tasks').onclick=e=>{const b=e.target.closest('[data-task]');if(!b)return;const w=getWin(b.dataset.task);if(!w)return
-  if(!w.min&&topWin()===w)minWin(w.id);else{w.min=false;w.el.hidden=false;focusWin(w.id)}}
+  if(!w.min&&topWin()===w)minWin(w.id);else restoreWin(w)}
  $('#startMenu').onclick=e=>{const b=e.target.closest('[data-dfolder],[data-dgame]');if(b){toggleStart(false);openItem(b)}}
 }
 function skills(){
@@ -193,7 +225,7 @@ function adReel(){
  const snap=n=>{go(n,false);void track.offsetWidth} // jump without animating, then let the next move animate
  const next=()=>{if(i>=list.length)snap(0);go(i+1)}
  const prev=()=>{if(i<=0)snap(list.length);go(i-1)}
- const tick=()=>{if(!el.isConnected){clearInterval(timer);ro.disconnect();removeEventListener('keydown',onKey);return}if(!hover&&!document.hidden&&list.length>1)next()}
+ const tick=()=>{if(!el.isConnected){clearInterval(timer);ro.disconnect();removeEventListener('keydown',onKey);return}if(!reduced&&!hover&&!document.hidden&&list.length>1)next()}
  const restart=()=>{clearInterval(timer);timer=setInterval(tick,5000)} // manual moves get a full 5 s before the next auto move
  restart()
  const nav=f=>{f();restart()}
@@ -287,7 +319,7 @@ function openGameWin(i){
 // Boot screen shown the first time a desktop opens in this tab (sessionStorage, like the intro).
 function osBoot(title,key,steps,done,ico='folder'){
  // First time in this tab: 2 s. Every later time: a quicker 1 s boot.
- if(noBoot){done();return}
+ if(noBoot||reduced){done();return}
  let seen=false;try{seen=sessionStorage.getItem(key)==='1'}catch{}
  try{sessionStorage.setItem(key,'1')}catch{}
  const el=document.createElement('div');el.className='skboot';el.setAttribute('role','status');el.setAttribute('aria-label',T('isStarting',title))
@@ -300,20 +332,23 @@ function osBoot(title,key,steps,done,ico='folder'){
  document.addEventListener('keydown',onKey,true)
  const tick=()=>{if(!el.isConnected){clearInterval(bootTimer);document.removeEventListener('keydown',onKey,true);return}
   const k=Math.min(1,(performance.now()-t0)/dur),n=Math.floor(k*20)
-  bars.forEach((b,i)=>b.classList.toggle('on',i<n));p.textContent=steps[Math.min(steps.length-1,Math.floor(k*steps.length))]+'…'
+  bars.forEach((b,i)=>b.classList.toggle('on',i<n))
+  const end=Math.min(steps.length,1+Math.floor(k*steps.length))
+  p.textContent=steps.slice(Math.max(0,end-3),end).map(line=>'> '+line+'…').join('\n')
   if(k>=1)finish()}
  clearInterval(bootTimer);bootTimer=setInterval(tick,50);tick()
  el.tabIndex=-1;el.focus({preventScroll:true}) // keep keyboard focus off the desktop behind while it boots
 }
 // An original soft startup chime: rising 4-note arpeggio over a pad, with a short echo tail.
 function startupSound(quick){
- if(muted)return
+ if(quietFX())return
  try{
   ac??=new (window.AudioContext||window.webkitAudioContext)()
   if(ac.state==='suspended')ac.resume()
+  soundFx('boot')
   const t=ac.currentTime+.05,out=ac.createGain(),echo=ac.createDelay(),fb=ac.createGain(),lp=ac.createBiquadFilter()
   out.gain.value=.9;echo.delayTime.value=.19;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2400
-  out.connect(ac.destination);out.connect(echo);echo.connect(lp);lp.connect(fb);fb.connect(echo);lp.connect(ac.destination)
+  out.connect(effectsBus());out.connect(echo);echo.connect(lp);lp.connect(fb);fb.connect(echo);lp.connect(effectsBus())
   const note=(f,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f
    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+len)
    o.connect(g);g.connect(out);o.start(at);o.stop(at+len+.05)}
@@ -342,7 +377,11 @@ function deskClick(e){
  else if('wx'in b.dataset)closeWin(w)
 }
 function openItem(i){
- i.classList.remove('sel')
+ i.classList.remove('sel');fx.label(i)
+ if(i.querySelector('.newb')){
+  const b=i.getBoundingClientRect()
+  tapFx({clientX:b.left+b.width/2,clientY:b.top+b.height*.34},true)
+ }
  if(i.dataset.dgame!==undefined)openGameWin(+i.dataset.dgame)
  else if(i.dataset.dfolder!==undefined)openFolderWin(+i.dataset.dfolder)
  else{const [f,j]=i.dataset.file.split('-').map(Number);openNote(f,j)}
@@ -362,7 +401,7 @@ function syncWins(){
 }
 function openWin(id,title,iconHtml,body,kind,size){
  let w=getWin(id)
- if(w){w.min=false;w.el.hidden=false;focusWin(id);chime(620,.05);return w}
+ if(w){restoreWin(w);return w}
  const desk=$('#desk'),D=desk.getBoundingClientRect(),narrow=D.width<640||D.height>D.width,n=wins.length%8
  const el=document.createElement('section')
  el.className='win w'+kind;el.dataset.win=id;el.setAttribute('role','dialog');el.setAttribute('aria-label',title)
@@ -384,11 +423,36 @@ function openWin(id,title,iconHtml,body,kind,size){
   if(x+ww>D.width)x=Math.max(0,D.width-ww-8);if(y+hh>D.height)y=Math.max(0,D.height-hh-4)
   el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+ww+'px;height:'+hh+'px';desk.append(el)}
  w={id,el,title,icon:iconHtml,min:false,z:++winZ};wins.push(w);el.style.zIndex=w.z
- syncWins();chime(680,.08)
+ const attr={g:'dgame',f:'dfolder',s:'file'}[id[0]]
+ w.origin=desk.querySelector('[data-'+attr+'="'+id.slice(1)+'"]')
+ syncWins()
+ if(!langRerender){w.motion=fx.fly(el,w.origin,true);soundFx('open')}
  return w
 }
-function closeWin(id){const w=getWin(id);if(!w)return;w.el.querySelector('.ngplayer')?.stopTrailer?.();w.el.remove();wins=wins.filter(v=>v!==w);syncWins();chime(420,.06);const t=topWin();if(t)t.el.querySelector('.wbar button')?.focus({preventScroll:true});else $('.dicon')?.focus({preventScroll:true})}
-function minWin(id){const w=getWin(id);if(!w)return;w.min=true;w.el.hidden=true;syncWins();chime(500,.05)}
+function closeWin(id){
+ const w=getWin(id);if(!w)return
+ w.el.querySelector('.ngplayer')?.stopTrailer?.()
+ w.motion?.cancel();w.el.inert=true
+ wins=wins.filter(v=>v!==w);syncWins()
+ if(w.min)w.el.remove()
+ else fx.fly(w.el,w.origin,false,()=>w.el.remove())
+ soundFx('close')
+ const target=topWin()?.el.querySelector('.wbar button')||(w.origin?.isConnected?w.origin:$('.dicon'))
+ target?.focus({preventScroll:true})
+}
+function minWin(id){
+ const w=getWin(id);if(!w||w.min)return
+ w.motion?.cancel();w.min=true;w.el.inert=true;syncWins()
+ w.el.querySelector('.ngplayer video')?.pause()
+ w.motion=fx.fly(w.el,$('[data-task="'+id+'"]'),false,()=>{if(w.min)w.el.hidden=true})
+ chime(500,.05)
+}
+function restoreWin(w){
+ const minimized=w.min
+ w.min=false;w.el.hidden=false;w.el.inert=false;focusWin(w.id)
+ if(minimized){w.motion?.cancel();w.motion=fx.fly(w.el,$('[data-task="'+w.id+'"]'),true)}
+ chime(620,.05)
+}
 const WIN_RATIO=1.6 // 16:10
 // Maximize fills the whole desk; only dragging the corner keeps a game window at 16:10.
 function toggleMax(id){const w=getWin(id);if(w){w.el.classList.toggle('max');focusWin(id)}}
@@ -478,7 +542,7 @@ function contactLinks(){
 }
 function contactPop(){
  dlg.classList.add('contactpop')
- modal('<div class="audiohead">'+icon('mail')+'<h2>'+T('contact')+'</h2></div><div class="cbody"><p>'+T('letsMake')+' · '+esc(cfg.name)+'</p>'+contactLinks()+'</div>')
+ modal('<div class="audiohead"><span class="letterFx" aria-hidden="true">'+icon('mail')+'<span>'+icon('mail')+'</span></span><h2>'+T('contact')+'</h2></div><div class="cbody"><p>'+T('letsMake')+' · '+esc(cfg.name)+'</p>'+contactLinks()+'</div>')
 }
 const list=cfg.tracks
 audio.volume=.25 // background music starts at 25% (no saved volume: every visit starts here)
@@ -490,7 +554,7 @@ let musicMuted=false
 function musicMute(flag=!musicMuted){musicMuted=flag;audio.muted=muted||musicMuted;updatePlayer()}
 function radio(){
  dlg.classList.add('audiopop')
- modal('<div class="audiohead">'+icon('tape')+'<h2>'+T('audioTitle')+'</h2><button data-mute></button></div><div class="deck"><div class="turntable"><div class="playerDisc">'+icon('vinyl')+'<i></i></div><h2 id="song"></h2><p id="artist"></p><div class="timeline"><span id="elapsed"></span><input aria-label="'+T('seek')+'" type="range" id="seek" min="0" max="1000"><span id="duration"></span></div><div class="transport"><button aria-label="'+T('previous')+'" data-track="-1">◀◀</button><button class="btn gold" id="play"></button><button aria-label="'+T('next')+'" data-track="1">▶▶</button></div></div><div class="playlist"><div>'+icon('tape')+'<h2>'+T('playlist')+'</h2><span>'+String(list.length).padStart(2,'0')+'</span></div><div id="tracks">'+list.map((entry,i)=>'<button data-index="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+(entry.lang?'<em lang="'+esc(entry.lang)+'">'+esc(entry.name)+'</em>':esc(entry.name))+'<small>'+esc(entry.artist)+'</small></span><i>▶</i></button>').join('')+'</div><label>'+T('volume')+' <input aria-label="'+T('volume')+'" id="volume" type="range" min="0" max="100" value="'+Math.round(audio.volume*100)+'"></label></div></div>')
+ modal('<div class="audiohead">'+icon('tape')+'<h2>'+T('audioTitle')+'</h2><button data-mute></button></div><div class="deck"><div class="turntable"><div class="playerDisc">'+icon('vinyl')+'<i></i></div><div class="levelsFx" aria-hidden="true">'+'<i></i>'.repeat(8)+'</div><h2 id="song"></h2><p id="artist"></p><div class="timeline"><span id="elapsed"></span><input aria-label="'+T('seek')+'" type="range" id="seek" min="0" max="1000"><span id="duration"></span></div><div class="transport"><button aria-label="'+T('previous')+'" data-track="-1">◀◀</button><button class="btn gold" id="play"></button><button aria-label="'+T('next')+'" data-track="1">▶▶</button></div></div><div class="playlist"><div>'+icon('tape')+'<h2>'+T('playlist')+'</h2><span>'+String(list.length).padStart(2,'0')+'</span></div><div id="tracks">'+list.map((entry,i)=>'<button data-index="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+(entry.lang?'<em lang="'+esc(entry.lang)+'">'+esc(entry.name)+'</em>':esc(entry.name))+'<small>'+esc(entry.artist)+'</small></span><i>▶</i></button>').join('')+'</div><label>'+T('volume')+' <input aria-label="'+T('volume')+'" id="volume" type="range" min="0" max="100" value="'+Math.round(audio.volume*100)+'"></label></div></div>')
  $('#volume').oninput=e=>{audio.volume=e.target.value/100;if(musicMuted)musicMute(false)}
  $('#seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=e.target.value*audio.duration/1000}
  $('#play').onclick=togglePlay
@@ -526,7 +590,7 @@ document.addEventListener('click',e=>{
  if('off'in d){shutDown();return}
  if('go'in d)show(d.go)
  if('close'in d)closeModal()
- if('project'in d){const i=+d.project;if(dlg.open)closeModal();openGameDesk(i)}
+ if('project'in d){const i=+d.project;if(dlg.open)closeModal(true);openGameDesk(i)}
  if('shotstep'in d)showShot(shotIndex+Number(d.shotstep))
  if('lbclose'in d)hideShot()
  if('print'in d)printProfile()
@@ -534,7 +598,7 @@ document.addEventListener('click',e=>{
  if('index'in d){if(track===Number(d.index))togglePlay();else startTrack(+d.index)}
  if('mute'in d)musicMute()
  if('lang'in d){setLang(LANG==='vi'?'en':'vi');chime(620,.06)}
- if('ccopy'in d){const v=d.ccopy,done=ok=>{b.textContent=ok?T('copied'):T('copy');setTimeout(()=>{if(b.isConnected)b.textContent=T('copy')},1400)};navigator.clipboard?.writeText(v).then(()=>done(true),()=>done(false))??done(false)}
+ if('ccopy'in d){const v=d.ccopy,done=ok=>{if(ok)fx.copied(b);b.textContent=ok?T('copied'):T('copy');setTimeout(()=>{if(b.isConnected)b.textContent=T('copy')},1400)};navigator.clipboard?.writeText(v).then(()=>done(true),()=>done(false))??done(false)}
 })
 document.addEventListener('click',e=>{const s=e.target.closest?.('.pile [data-sheet]');if(s)frontSheet(+s.dataset.sheet)})
 document.addEventListener('keydown',e=>{
@@ -579,8 +643,10 @@ autoStart()
 ;(()=>{
  const intro=document.getElementById('intro');if(!intro)return
  let done=false
- const finish=()=>{if(done)return;done=true;intro.remove();document.removeEventListener('keydown',onKey,true)}
+ const finish=()=>{if(done)return;done=true;intro.remove();fx.motion.removeEventListener('change',finish);document.removeEventListener('keydown',onKey,true)}
  function onKey(e){if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')e.preventDefault();e.stopPropagation()} // keys do nothing until the room shows
+ if(reduced){finish();return}
+ fx.motion.addEventListener('change',finish,{once:true})
  intro.addEventListener('animationend',e=>{if(e.target===intro)finish()})
  // Fallback in case animationend never arrives (e.g. animations disabled): only while the tab is visible.
  setTimeout(function check(){if(done)return;document.visibilityState==='visible'?finish():setTimeout(check,1000)},5500)
@@ -603,6 +669,7 @@ function trailerHtml(src,poster){
 // Wires one player. Background music stays off from its first ▶ until box.stopTrailer() (popup closed, window closed,
 // desktop left), also if the room's autoplay tries to start it meanwhile.
 function wireTrailer(box){
+ if(box.closest('.ngvid'))box.insertAdjacentHTML('beforeend','<span class="marqueeFx" aria-hidden="true"><i></i><i></i><i></i><i></i></span>')
  const vid=box.querySelector('video'),pp=box.querySelector('.ngpp'),seek=box.querySelector('.ngseek'),time=box.querySelector('.ngtime'),mute=box.querySelector('.ngmute'),vol=box.querySelector('.ngvol')
  let musicWas=false,seeking=false,held=false
  const sync=()=>{box.classList.toggle('playing',!vid.paused);pp.textContent=vid.paused?'▶':'Ⅱ';pp.ariaLabel=vid.paused?T('playV'):T('pauseV')
@@ -647,18 +714,18 @@ function wireTrailer(box){
  }
  for(const e of ['play','pause','ended','timeupdate','loadedmetadata','volumechange'])vid.addEventListener(e,sync)
  vid.addEventListener('ended',()=>{box.classList.remove('started');vid.currentTime=0})
- box.stopTrailer=()=>{if(document.fullscreenElement===box)document.exitFullscreen?.().catch(()=>{});vid.pause();vid.removeAttribute('src');vid.load()
+ box.stopTrailer=()=>{if(document.fullscreenElement===box)document.exitFullscreen?.().catch(()=>{});vid.pause();vid.removeAttribute('src');vid.load();refreshFX()
   if(held){held=false;musicHold=false;if(musicWas||musicHeldOff){musicHeldOff=false;musicWas=false;audio.play().catch(()=>{})}}}
 }
 // "Play Demo" with no link yet: a hint right below the button (a toast would sit under a modal).
-function demoSoonHint(b){let h=b.nextElementSibling;if(!h?.classList.contains('demohint')){h=document.createElement('p');h.className='demohint';h.setAttribute('role','status');b.after(h)}h.textContent=T('demoHint')}
+function demoSoonHint(b){soundFx('error');let h=b.nextElementSibling;if(!h?.classList.contains('demohint')){h=document.createElement('p');h.className='demohint';h.setAttribute('role','status');b.after(h)}h.textContent=T('demoHint')}
 function newGamePop(n){
  lastNg=n
  const v=cfg.games.find(x=>x.name===n.game);if(!v)return
  // Main button: the demo link, else the game's own first link (APK download or website), else "demo coming soon".
  const gl=gameLinks(v)[0],play=n.demoUrl||gl?.url
  const playLbl=n.demoUrl?'<i>▶</i> '+T('playDemo'):gl?.type==='apk'?'<i>⬇</i> '+T('getApk'):gl?.type==='web'?'<i>🌐</i> '+T('visitWeb'):esc(gl?linkLabel(gl.url,gl.type):'')
- if(dlg.open)closeModal()
+ if(dlg.open)closeModal(true)
  toggleMenu(false)
  dlg.classList.add('newgame')
  modal('<div class="nghead"><h2>'+T('spotlight')+'</h2></div><div class="ngbody">'
@@ -670,7 +737,7 @@ function newGamePop(n){
  const box=dlg.querySelector('.ngplayer');wireTrailer(box);box.autoplay()
  dlg.querySelector('[data-demosoon]')?.addEventListener('click',e=>demoSoonHint(e.currentTarget))
  // Game info: straight to this game's window in My Games (through its loading screen when coming from the room).
- dlg.querySelector('[data-nginfo]')?.addEventListener('click',()=>{const i=cfg.games.indexOf(v);closeModal();if(active==='gamedesk'&&$('#desk'))openGameWin(i);else openGameDesk(i)})
+ dlg.querySelector('[data-nginfo]')?.addEventListener('click',()=>{const i=cfg.games.indexOf(v);closeModal(true);if(active==='gamedesk'&&$('#desk'))openGameWin(i);else openGameDesk(i)})
  dlg.onclosemodal=()=>box.stopTrailer()
  chime(535)
 }
