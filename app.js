@@ -747,3 +747,36 @@ function newGamePop(n){
  const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)newGamePop(n)}
  wait()
 })()
+// Device / browser Back steps back through the site instead of leaving it.
+// While anything is open (screenshot viewer, popup, room menu, start menu, a window, a desktop) one "guard" history
+// entry sits on top. Back pops it: the topmost layer closes (viewer → popup → menus → window → desktop → room) and the
+// guard comes back if something is still open. When the last layer is closed by its own button, the guard is
+// removed again, so at the room with nothing open, Back leaves the site as usual.
+;(()=>{
+ let guarded=history.state?.bnaGuard===1,dropping=false
+ const layer=()=>!!(openShot()||(dlg.open&&!closingModal)||!map.hidden||($('#desk')&&(startOpen||topWin()))||(active!=='home'&&!$('.crtoff')))
+ const sync=()=>{
+  if(dropping||$('#intro'))return
+  const on=layer()
+  if(on&&!guarded){history.pushState({bnaGuard:1},'',location.href);guarded=true}
+  else if(!on&&guarded&&history.state?.bnaGuard===1){dropping=true;history.back()}
+ }
+ function closeTop(){
+  if(hideShot())return
+  if(dlg.open){closeModal();return}
+  if(!map.hidden){toggleMenu(false);return}
+  if($('#desk')&&startOpen){toggleStart(false);return}
+  if($('#desk')&&topWin()){closeWin(topWin().id);return}
+  if(active!=='home')shutDown()
+ }
+ addEventListener('popstate',()=>{
+  if(dropping){dropping=false;guarded=history.state?.bnaGuard===1;return}
+  guarded=history.state?.bnaGuard===1
+  if(layer())closeTop()
+  setTimeout(sync,420) // after the close animations (popup 145 ms, power-off 320 ms)
+ })
+ // Layers open and close from many places; a light check keeps the guard in step, and the main entry points sync at once.
+ setInterval(sync,250)
+ const wrap=(name,f)=>function(...a){const r=f.apply(this,a);setTimeout(sync,0);return r}
+ modal=wrap('modal',modal);show=wrap('show',show);showShot=wrap('showShot',showShot)
+})()
