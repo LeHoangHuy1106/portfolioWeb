@@ -69,7 +69,7 @@
   spotlight:'NEW GAME SPOTLIGHT',expected:'Expected release:',tba:'TBA',playDemo:'Play Demo',demoSoon:'soon',demoHint:'The demo is coming soon. Stay tuned!',
   playTrailer:'Play trailer',watchTrailer:'Watch trailer',playV:'Play',pauseV:'Pause',muteV:'Mute',unmuteV:'Unmute',trailerVol:'Trailer volume',
   fullScreen:'Full screen',officialTrailer:'▶ Official trailer',
-  aboutGame:'About the game',playNow:'Play Now',getPlay:'Google Play',getAppStore:'App Store',getApk:'Download APK',genreH:'Genre',yearH:'Year',platformH:'Platform',engineH:'Engine',features:'Key features',trailer:'Trailer',platform:'Status',releasedOn:'Released'
+  aboutGame:'About the game',playNow:'Play Now',getPlay:'Google Play',getAppStore:'App Store',getApk:'Download Beta APK',genreH:'Genre',yearH:'Year',platformH:'Platform',engineH:'Engine',features:'Key features',trailer:'Trailer',platform:'Status',releasedOn:'Released'
  },
  vi:{
   skipIntro:'Bỏ qua ▸',introAlt:'Ngôi nhà gạch trong đêm mưa, một lập trình viên ngồi làm việc bên khung cửa sáng đèn',
@@ -99,7 +99,7 @@
   spotlight:'GIỚI THIỆU GAME MỚI',expected:'Dự kiến phát hành:',tba:'Chưa công bố',playDemo:'Chơi thử',demoSoon:'sắp có',demoHint:'Bản demo sắp ra mắt. Chờ nhé!',
   playTrailer:'Phát trailer',watchTrailer:'Xem trailer',playV:'Phát',pauseV:'Dừng',muteV:'Tắt tiếng',unmuteV:'Bật tiếng',trailerVol:'Âm lượng trailer',
   fullScreen:'Toàn màn hình',officialTrailer:'▶ Trailer chính thức',
-  aboutGame:'Giới thiệu',playNow:'Chơi ngay',getPlay:'Tải trên Google Play',getAppStore:'Tải trên App Store',getApk:'Tải APK',genreH:'Thể loại',yearH:'Năm thực hiện',platformH:'Nền tảng',engineH:'Engine',features:'Tính năng',trailer:'Trailer',platform:'Trạng thái',releasedOn:'Đã phát hành',
+  aboutGame:'Giới thiệu',playNow:'Chơi ngay',getPlay:'Tải trên Google Play',getAppStore:'Tải trên App Store',getApk:'Tải APK bản Beta',genreH:'Thể loại',yearH:'Năm thực hiện',platformH:'Nền tảng',engineH:'Engine',features:'Tính năng',trailer:'Trailer',platform:'Trạng thái',releasedOn:'Đã phát hành',
   'genre:Match-3 Adventure':'Phiêu lưu Match-3','genre:3D Racing':'Đua xe 3D','genre:Puzzle':'Giải đố','genre:Adventure':'Phiêu lưu',
   'genre:Simulation':'Mô phỏng','genre:Web mini-game series':'Chuỗi mini-game web','genre:Flight Action':'Hành động bay',
   'genre:Business Simulation':'Mô phỏng kinh doanh'
