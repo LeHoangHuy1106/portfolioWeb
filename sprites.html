@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Sprite lab • Huy Hoang</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:auto;height:auto;max-width:1300px;margin:auto;padding:3vh 4vw}
+h1{font-weight:400;color:var(--sun);font-size:2.4em;margin:.3em 0}
+main{display:grid;grid-template-columns:1fr 1.2fr;align-items:start;gap:3vw}
+aside{position:sticky;top:0;background:#081a32;border-bottom:3px solid #61dbd2;padding:1em;z-index:1}
+label{display:block;color:var(--mint);font-size:1.2em}
+select{background:#0f294a;border:1px solid #5bf5de;padding:.25em;font:inherit;color:white;display:block;margin:.4em 0;width:100%}
+canvas{width:100%;height:34vh;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#183753 0 25%,#142b47 0 50%) 50%/24px 24px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:.4em}
+#grid button{padding:.4em .1em;display:grid;background:#112845;place-items:center;overflow-wrap:anywhere;font-size:.92em}
+#grid button:hover,#grid .active{color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+#grid .sprite{max-width:100%;margin:.3em auto}
+#current{margin:.6em 0;overflow-wrap:anywhere}
+#range{width:100%;margin:10px 0}
+@media(max-width:700px){main{display:block}canvas{height:20vh}aside{padding:.6em}h1{font-size:1.6em}#grid{margin-top:1em}}
+</style></head><body>
+<a class="btn" href="index.html">← Room</a><h1>Sprite lab</h1>
+<main><aside>
+<label>Atlas<select id="sheet"></select></label>
+<label>Sequence<select id="clip"></select></label>
+<canvas></canvas><input id="range" aria-label="Frame" type="range" min="0" value="0">
+<div id="current"></div>
+<div class="actions"><button class="btn gold" id="play">Pause</button><a class="btn" download id="get">↓ Sheet</a></div></aside>
+<div id="grid"></div></main>
+<script src="assets/atlas.js"></script><script>
+const $=s=>document.querySelector(s),A=window.ATLAS,c=$('canvas'),g=c.getContext('2d')
+let playing=true,image,keys=[],key='',step=0
+function switchSheet(){
+ const val=$('#sheet').value,atlas=A[val],url='assets/'+val+'.png'
+ image=new Image();image.onload=show;image.src=url
+ $('#get').href=url
+ const groups=Array.from(new Set(Object.keys(atlas.rects).map(k=>k.replace(/\d+$/,''))))
+ $('#clip').innerHTML=groups.map(k=>'<option>'+k+'</option>').join('')
+ $('#grid').innerHTML=''
+ for(const [n,[x,y,w,h]] of Object.entries(atlas.rects)){
+   let [W,H]=atlas.size,d=document.createElement('button'),max=Math.max(w,h)
+   d.innerHTML='<span class="sprite" style="width:'+Math.round(84*w/max)+'px;aspect-ratio:'+w+'/'+h+';background-image:url('+url+');background-position:'+x/(W-w)*100+'% '+y/(H-h)*100+'%;background-size:'+W/w*100+'% '+H/h*100+'%"></span>'+n
+   d.dataset.name=n
+   d.onclick=()=>{choose(n.replace(/\d+$/,''));step=keys.indexOf(n);playing=false;show()}
+   $('#grid').append(d)
+ }
+ choose(groups[0])
+}
+function choose(k){
+ $('#clip').value=k
+ keys=Object.keys(A[$('#sheet').value].rects).filter(n=>n.replace(/\d+$/,'')===k)
+ playing=keys.length>1;step=0
+ $('#range').max=keys.length-1
+ show()
+}
+function show(){
+ if(!image.complete||!image.naturalWidth)return
+ key=keys[step];const [x,y,w,h]=A[$('#sheet').value].rects[key]
+ c.width=w;c.height=h;g.drawImage(image,x,y,w,h,0,0,w,h)
+ $('#range').value=step
+ $('#current').textContent=key+' · '+w+' × '+h+' px · '+(step+1)+' / '+keys.length+(keys.length>1?' · 5 FPS':'')
+ $('#play').hidden=keys.length===1;$('#range').hidden=keys.length===1
+ $('#play').textContent=playing?'Pause':'Play'
+ document.querySelector('.active')?.classList.remove('active')
+ document.querySelector('[data-name="'+key+'"]').classList.add('active')
+}
+$('#sheet').innerHTML=Object.keys(A).map(n=>'<option>'+n+'</option>').join('')
+$('#sheet').value='cat';$('#sheet').onchange=switchSheet
+$('#clip').onchange=e=>choose(e.target.value)
+$('#range').oninput=e=>{playing=false;step=+e.target.value;show()}
+$('#play').onclick=()=>{playing=!playing;show()}
+switchSheet();setInterval(()=>{if(!playing||document.hidden)return;step=(step+1)%keys.length;show()},200)
+</script></body></html>
