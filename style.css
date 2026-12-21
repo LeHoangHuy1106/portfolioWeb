@@ -1167,3 +1167,7 @@ dialog>.tapfx{position:absolute}
 .ngplayer.autoMuted .ngbig{display:none}
 @keyframes ngPulse{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.ngunmute{animation:none}}
+
+/* About: Contact Me + Download CV side by side; they stack when the column is too narrow. */
+.pinboard .btnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;width:100%}
+.pinboard .btnrow .btn{flex:1 1 auto;justify-content:center;text-align:center;white-space:nowrap;text-decoration:none}
