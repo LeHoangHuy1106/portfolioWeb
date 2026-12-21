@@ -178,9 +178,11 @@ const roomFx=(()=>{
   if(!loaded())return
   stretch=-1
   const s=elapsed-stretchAt
-  if(s>=0){
-   if(s>3850){stretchAt=elapsed+43000+jitter();cycle++}
-   else stretch=cycle%2&&s>1200?-1:s<510||s>=3380||cycle%2?0:s<1040||s>=2780?1:2
+  // Stretch about every 25–30 s (start to start). It waits while a speech bubble is up, so the two don't overlap.
+  if(s>=0&&s<dt+1&&talkEl&&!talkEl.hidden&&!talkEl.classList.contains('out'))stretchAt=elapsed+1500
+  else if(s>=0){
+   if(s>3850){stretchAt=elapsed+21150+Math.random()*5000;cycle++}
+   else stretch=s<510||s>=3380?0:s<1040||s>=2780?1:2
   }
   if(!walking&&elapsed>=walkAt){
    if(wake<20||hover==='cat'||near)walkAt=elapsed+1800

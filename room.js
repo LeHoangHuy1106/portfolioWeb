@@ -629,6 +629,7 @@ function talkNext(){
 function talkSchedule(ms){clearTimeout(talkTimer);if(talkLines.length)talkTimer=setTimeout(talkSay,ms)}
 function talkSay(){
  if(!talkVisible()){talkSchedule(2000);return}
+ if(roomFx.stretching){talkSchedule(1500);return} // no bubble mid-stretch
  const text=talkNext(),pos=layout.pos.developer;if(!pos)return talkSchedule(10000)
  talkEl??=Object.assign(document.createElement('div'),{className:'talk'})
  talkEl.setAttribute('role','status');talkEl.innerHTML='<span></span>';talkEl.firstChild.textContent=text;$('#zones').append(talkEl)
