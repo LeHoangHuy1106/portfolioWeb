@@ -143,8 +143,9 @@ window.ROOM = {
   ],
   // Ad banners on the My Games desktop (right side on PC, shown once in turn on phones). Tapping one opens that game's newGames popup.
   adBanners: [
-    {game:"Holy Sword of Kala", img:{en:"assets/games/banner-quang-cao/web/holy-sword-of-kala-en.webp",vi:"assets/games/banner-quang-cao/web/holy-sword-of-kala.webp"}},
-    {game:"Adrenaline Racing", img:"assets/games/banner-quang-cao/web/adrenaline-racing-en.webp"} // no Vietnamese version yet
+    // img = base name in assets/ads/: <base>-640 / -1024, each as .webp and .jpg (phones get 640, PCs 1024).
+    {game:"Holy Sword of Kala", img:{en:"assets/ads/kala-en",vi:"assets/ads/kala-vi"}},
+    {game:"Adrenaline Racing", img:"assets/ads/adrenaline-en"} // no Vietnamese version yet
   ],
   videos: {pc:"media/pc2.mp4", arcade:"media/arcade.mp4"}, // e.g. "media/pc.mp4", "media/arcade.mp4"
   tracks: [

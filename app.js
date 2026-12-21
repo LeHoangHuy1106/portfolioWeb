@@ -207,6 +207,13 @@ function gamedesk(){
  osBoot(T('myGames'),'room.gameDeskBoot',T('bootGames'),()=>{const i=pendingGame;pendingGame=-1;if(active==='gamedesk'&&i>=0)openGameWin(i);else if(active==='gamedesk')adOnce()},'pad')
 }
 // Ad banners (cfg.adBanners, each linked to a newGames entry).
+// Light copies in assets/ads: 640 px for phones, 1024 px for PCs; WebP first, JPG if WebP is missing or fails.
+const adPhone=()=>matchMedia('(max-width:699px)').matches
+const adSrc=(base,ext)=>base+'-'+(adPhone()?640:1024)+'.'+ext
+function adPic(base,alt=''){
+ return '<img src="'+esc(adSrc(base,'webp'))+'" data-jpg="'+esc(adSrc(base,'jpg'))+'" alt="'+esc(alt)+'" width="960" height="720" draggable="false" decoding="async"'
+  +' onload="this.parentNode.classList.add(\'adok\')" onerror="if(this.dataset.jpg&&!this.src.endsWith(\'.jpg\')){this.src=this.dataset.jpg}else{this.parentNode.classList.add(\'adok\',\'adfail\')}">'
+}
 const adList=()=>(cfg.adBanners||[]).map(a=>({...a,ng:(cfg.newGames||[]).find(n=>n.game===a.game)})).filter(a=>a.ng&&a.img)
 const deskWide=()=>innerWidth>innerHeight&&innerWidth>=750
 // PC: a looping carousel in the free space right of the icons; it stays on the desktop under any window.
@@ -214,7 +221,7 @@ function adReel(){
  const desk=$('#desk'),list=adList();if(!desk||list.length<1)return
  const el=document.createElement('div');el.className='adreel';el.setAttribute('role','region');el.setAttribute('aria-label',T('adLabel'))
  const slides=[...list,list[0]] // the copy of the first lets the loop wrap without a jump
- el.innerHTML='<div class="adview"><div class="adtrack">'+slides.map((a,k)=>'<button class="adslide" data-ad="'+(k%list.length)+'"'+(k>=list.length?' aria-hidden="true" tabindex="-1"':'')+' aria-label="'+esc(a.game)+'"><img src="'+esc(L(a.img))+'" alt="" draggable="false"></button>').join('')+'</div>'
+ el.innerHTML='<div class="adview"><div class="adtrack">'+slides.map((a,k)=>'<button class="adslide" data-ad="'+(k%list.length)+'"'+(k>=list.length?' aria-hidden="true" tabindex="-1"':'')+' aria-label="'+esc(a.game)+'">'+adPic(L(a.img))+'</button>').join('')+'</div>'
   +(list.length>1?'<button class="adnav prev" aria-label="‹">‹</button><button class="adnav next" aria-label="›">›</button>':'')+'</div>'
   +(list.length>1?'<div class="addots">'+list.map((_,k)=>'<i data-dot="'+k+'"></i>').join('')+'</div>':'')
  desk.querySelector('.dicons').after(el)
@@ -255,7 +262,7 @@ function adOnce(){
  adShown=true
  const el=document.createElement('div');el.className='adonce';let k=0,t
  const show=()=>{if(k>=list.length||!el.isConnected){end();return}
-  el.innerHTML='<div class="adcard"><button class="adx" aria-label="'+T('skip')+'">✕</button><button class="adimg" aria-label="'+esc(list[k].game)+'"><img src="'+esc(L(list[k].img))+'" alt="" draggable="false"></button>'
+  el.innerHTML='<div class="adcard"><button class="adx" aria-label="'+T('skip')+'">✕</button><button class="adimg" aria-label="'+esc(list[k].game)+'">'+adPic(L(list[k].img))+'</button>'
    +'<div class="adprog">'+list.map((_,j)=>'<i class="'+(j<k?'done':j===k?'on':'')+'"></i>').join('')+'</div></div>'
   clearTimeout(t);t=setTimeout(()=>{k++;show()},3000)}
  const end=()=>{clearTimeout(t);el.remove()}
@@ -748,13 +755,15 @@ function adPop(n){
  if(dlg.open)closeModal(true)
  toggleMenu(false)
  dlg.classList.add('adpop')
- modal('<button class="adpopimg" data-adopen aria-label="'+esc(n.game)+'"><img src="'+esc(L(b.img))+'" alt="'+esc(n.game)+'" width="960" height="720" draggable="false"></button>')
+ modal('<button class="adpopimg" data-adopen aria-label="'+esc(n.game)+'">'+adPic(L(b.img),n.game)+'</button>')
  dlg.querySelector('[data-adopen]').addEventListener('click',()=>{closeModal(true);newGamePop(n)})
  chime(535)
 }
 // Auto-show on every page load, as soon as the room is visible (right after the intro), unless something else is open.
 ;(()=>{
  const n=(cfg.newGames||[]).find(x=>x.autoShow);if(!n)return
+ // Fetch the banner during the intro so it is ready when the popup opens.
+ const b=(cfg.adBanners||[]).find(x=>x.game===n.game);if(b){const im=new Image();im.onerror=()=>{new Image().src=adSrc(L(b.img),'jpg')};im.src=adSrc(L(b.img),'webp')}
  const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)adPop(n)}
  wait()
 })()

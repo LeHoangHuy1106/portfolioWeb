@@ -121,3 +121,11 @@ dialog.adpop>.close:hover{background:#f05a4c}
 @keyframes adPopIn{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:699px){dialog.adpop{width:92vw}dialog.adpop>.close{top:-12px;right:-6px}}
 @media (prefers-reduced-motion:reduce){dialog.adpop{animation:none}}
+
+/* Banner loading state: dark tile with a small pixel spinner until the picture arrives (no alt-text box). */
+.adpopimg,.adslide,.adimg{background:#06142a}
+.adpopimg img,.adslide img,.adimg img{opacity:0;transition:opacity .2s}
+.adok img{opacity:1}
+.adpopimg:not(.adok),.adslide:not(.adok),.adimg:not(.adok){background:#06142a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%236fb2e3' d='M10 0h4v6h-4zM10 18h4v6h-4zM0 10h6v4H0zM18 10h6v4h-6z'/%3E%3Cpath fill='%236fb2e355' d='M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z'/%3E%3C/svg%3E") center/32px no-repeat;animation:adSpin .8s steps(3) infinite alternate}
+.adfail img{opacity:0}
+@keyframes adSpin{from{background-size:26px}to{background-size:38px}}
