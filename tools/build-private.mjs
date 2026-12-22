@@ -1,5 +1,6 @@
 // Builds the PRIVATE copy of the site into dist-private/: same room, games and skills,
-// but no contact details (email, phone, chat apps, website, CV, location, birth year).
+// but no contact details (email, phone, chat apps, website, CV, location, birth year)
+// and the name shown as "BNA Dev" instead of the real name.
 // Plain Node (16.7+), no npm packages:   node tools/build-private.mjs
 // A second Netlify site runs this as its build command and publishes dist-private/.
 // The build fails if any contact detail is still found in the output.
@@ -54,13 +55,32 @@ app = app.slice(0, a) + "function contactCard(){return ''}\nfunction cvButton(){
   app.slice(b + '//#contact-end'.length)
 fs.writeFileSync(appPath, app)
 
-// 4. Scan the output: any contact detail left fails the build.
+// 4. Real name -> "BNA Dev" in every text file (title tag, About, room logo, comments…).
+const renames = [[/Hoang Huy Le \(BNA dev\)/g, 'BNA Dev'], [/HOANG HUY LE/g, 'BNA DEV'], [/Hoang Huy Le/g, 'BNA Dev'],
+  [/Lê Hoàng Huy/g, 'BNA Dev'], [/Le Hoang Huy/gi, 'BNA Dev'], [/HHL-OS · BNA dev/g, 'BNA-OS · BNA Dev'], [/HHL-OS/g, 'BNA-OS']]
+const renameIn = dir => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) { renameIn(p); continue }
+    if (!/\.(html?|js|css|json|webmanifest|xml|svg)$/i.test(e.name)) continue
+    const before = fs.readFileSync(p, 'utf8')
+    let after = before
+    for (const [re, to] of renames) after = after.replace(re, to)
+    if (after !== before) fs.writeFileSync(p, after)
+  }
+}
+renameIn(out)
+
+// 5. Scan the output: any contact detail left fails the build.
 const banned = [
   /kc80943/i, /lehoanghuy11062001/i, /@gmail\.com/i, /[\w.+-]+@[\w-]+\.(com|net|org|vn|io|me)\b/i,
   /868\D?781\D?600/, /0868/, /benkstudio/i, /facebook/i, /BCA\.mai/i, /zalo/i, /whatsapp/i, /wa\.me/i,
   /telegram/i, /t\.me\//i, /lhhuy_dev/i, /mailto:/i, /\btel:/i, /\.pdf\b/i, /\bCV\.pdf/i,
-  /Quận\s*7/i, /District\s*7/i, /born:\s*"\d/i
+  /Quận\s*7/i, /District\s*7/i, /born:\s*"\d/i,
+  // Real name (the GitHub account LeHoangHuy1106 in game links is allowed for now, see allowed below).
+  /Hoang\s*Huy/i, /Hoàng\s*Huy/i, /Le\s*Hoang/i, /Lê\s*Hoàng/i, /(?<!\p{L})Huy(?!\p{L})/u, /\bHHL\b/
 ]
+const allowed = /lehoanghuy1106/gi
 const textExt = /\.(html?|js|mjs|css|json|md|txt|svg|webmanifest|xml)$/i
 const leaks = []
 const walk = dir => {
@@ -71,7 +91,8 @@ const walk = dir => {
     if (!textExt.test(r)) continue
     const lines = fs.readFileSync(p, 'utf8').split('\n')
     lines.forEach((line, i) => {
-      for (const re of banned) if (re.test(line)) leaks.push(r + ':' + (i + 1) + ': ' + re + '  ' + line.trim().slice(0, 120))
+      const l = line.replace(allowed, '')
+      for (const re of banned) if (re.test(l)) leaks.push(r + ':' + (i + 1) + ': ' + re + '  ' + line.trim().slice(0, 120))
     })
   }
 }
