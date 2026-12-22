@@ -415,7 +415,8 @@ function draw(){
   if(k==='sound'||k==='full')continue
   let [x,y]=layout.pos[k]
   if(!['cup','shelf','board','sword','race','jet','logo'].includes(k))y+=extra
-  let hl=k===hover||k===roomFx.hint
+  // Private build: the developer and the cork board get no glow or outline (they only stretch / sway).
+  let hl=(k===hover||k===roomFx.hint)&&!(cfg.privateMode&&(k==='developer'||k==='board'))
   g.save()
   const sa=swingAngle(k)
   if(sa){const sc=layout.sc?.[k]||1,[,,w,h]=layout.rects[k],px=x+w*sc/2,py=y+2
