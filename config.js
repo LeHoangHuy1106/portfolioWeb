@@ -142,10 +142,10 @@ window.ROOM = {
      demoUrl:""}
   ],
   // Ad banners on the My Games desktop (right side on PC, shown once in turn on phones). Tapping one opens that game's newGames popup.
-  adBanners: [
-    // img = base name in assets/ads/: <base>-640 / -1024, each as .webp and .jpg (phones get 640, PCs 1024).
-    {game:"Holy Sword of Kala", img:{en:"assets/ads/kala-en",vi:"assets/ads/kala-vi"}},
-    {game:"Adrenaline Racing", img:"assets/ads/adrenaline-en"} // no Vietnamese version yet
+  promoBanners: [
+    // img = base name in assets/promo/: <base>-640 / -1024, each as .webp and .jpg (phones get 640, PCs 1024).
+    {game:"Holy Sword of Kala", img:{en:"assets/promo/kala-en",vi:"assets/promo/kala-vi"}},
+    {game:"Adrenaline Racing", img:"assets/promo/adrenaline-en"} // no Vietnamese version yet
   ],
   videos: {pc:"media/pc2.mp4", arcade:"media/arcade.mp4"}, // e.g. "media/pc.mp4", "media/arcade.mp4"
   tracks: [
@@ -210,9 +210,9 @@ window.ROOM = {
       {"name": "Claude", "glyph": "✳", "used": [], "text": {"en": ["CLAUDE", "", "- Requirement analysis", "- List edge cases before coding", "- Code review", "- Writing and reviewing code (this portfolio included)"], "vi": ["CLAUDE", "", "- Phân tích yêu cầu", "- Liệt kê tình huống biên trước khi code", "- Review code", "- Viết và rà soát code (kể cả portfolio này)"]}}
     ]],
     ["design", {"en": "Art & Design", "vi": "Đồ họa & Thiết kế"}, [
-      {"name": "Art", "glyph": "▦", "used": [], "text": {"en": ["ART", "", "- 2D and 3D game art direction", "- Scenes, characters and props", "- Animated sprites", "- Interactive objects that read clearly on small screens"], "vi": ["ART", "", "- Định hướng art cho game 2D, 3D", "- Vẽ bối cảnh, nhân vật, vật phẩm", "- Sprite động", "- Vật thể tương tác dễ nhận ra trên màn hình nhỏ"]}, "icon": "assets/icons/skill-pixel-art.png"},
+      {"name": "Art", "glyph": "▦", "used": [], "text": {"en": ["ART", "", "- 2D and 3D game art direction", "- Scenes, characters and props", "- Animated sprites", "- Interactive objects that read clearly on small screens"], "vi": ["ART", "", "- Định hướng art cho game 2D, 3D", "- Vẽ bối cảnh, nhân vật, vật phẩm", "- Sprite động", "- Vật thể tương tác dễ nhận ra trên màn hình nhỏ"]}, "icon": "assets/icons/skill-pixel-art.webp"},
       {"name": "Game UI", "glyph": "▣", "used": ["Holy Sword of Kala"], "text": {"en": ["GAME UI", "", "- UX flow between screens", "- Screen layouts and HUD", "- Mobile controls within thumb reach", "- Hit and reward feedback with effects and sound", "- Onboarding and tutorials", "- Menus with fewer taps"], "vi": ["GAME UI", "", "- Luồng UX giữa các màn hình", "- Bố cục màn hình, HUD", "- Điều khiển mobile trong tầm ngón cái", "- Phản hồi đòn đánh, phần thưởng bằng hiệu ứng và âm thanh", "- Hướng dẫn chơi cho người mới", "- Menu ít thao tác"]}},
-      {"name": {"en": "Game Design", "vi": "Thiết kế game"}, "glyph": "✦", "used": ["Holy Sword of Kala"], "text": {"en": ["GAME DESIGN", "", "- Gameplay systems and core loop", "- Stats and power balancing", "- Level design and player progression", "- Game economy: currencies and rewards", "- Story and world building", "- Game design documents (GDD)"], "vi": ["THIẾT KẾ GAME", "", "- Xây dựng hệ thống gameplay, core loop", "- Thiết kế chỉ số, cân bằng sức mạnh", "- Thiết kế level, tiến trình người chơi", "- Kinh tế game: tiền tệ, phần thưởng", "- Cốt truyện và thế giới game", "- Viết tài liệu thiết kế (GDD)"]}, "icon": "assets/icons/skill-world-design.png"}
+      {"name": {"en": "Game Design", "vi": "Thiết kế game"}, "glyph": "✦", "used": ["Holy Sword of Kala"], "text": {"en": ["GAME DESIGN", "", "- Gameplay systems and core loop", "- Stats and power balancing", "- Level design and player progression", "- Game economy: currencies and rewards", "- Story and world building", "- Game design documents (GDD)"], "vi": ["THIẾT KẾ GAME", "", "- Xây dựng hệ thống gameplay, core loop", "- Thiết kế chỉ số, cân bằng sức mạnh", "- Thiết kế level, tiến trình người chơi", "- Kinh tế game: tiền tệ, phần thưởng", "- Cốt truyện và thế giới game", "- Viết tài liệu thiết kế (GDD)"]}, "icon": "assets/icons/skill-world-design.webp"}
     ]],
     ["tools", {"en": "Dev Tools", "vi": "Công cụ Dev"}, [
       {"name": "Git", "glyph": "⎇", "used": [], "text": {"en": ["GIT", "", "- Branching and merging in a team on GitHub", "- Small, focused commits", "- Code review before merging", "- Tracing bugs back through history"], "vi": ["GIT", "", "- Chia nhánh, merge code trong team trên GitHub", "- Commit nhỏ, đúng một việc", "- Review code trước khi merge", "- Lần lại lịch sử để tìm nguồn lỗi"]}},

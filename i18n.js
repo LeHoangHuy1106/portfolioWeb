@@ -45,7 +45,7 @@
   zipFail:'Please extract the entire ZIP before opening index.html.',hi:'Hi! 👋',meow:'Meo~',
   // shared
   room:'Room',close:'Close',projects:'PROJECTS',
-  soon:'COMING SOON',inDev:'IN DEVELOPMENT',gameInfo:'Game info',visitWeb:'Visit website',website:'Website',downloadCv:'Download CV',unmuteTrailer:'Unmute',adLabel:'Featured games',skip:'Skip',concept:'CONCEPT',released:'RELEASED',isNew:'NEW',
+  soon:'COMING SOON',inDev:'IN DEVELOPMENT',gameInfo:'Game info',visitWeb:'Visit website',website:'Website',downloadCv:'Download CV',unmuteTrailer:'Unmute',promoLabel:'Featured games',skip:'Skip',concept:'CONCEPT',released:'RELEASED',isNew:'NEW',
   // desktops
   shutDown:'Shut down, back to the room',backToRoom:'Back to room',start:'Start',openWindows:'Open windows',audio:'Audio',
   mySkill:'MY SKILL',mySkills:'MY SKILLS',skillFolders:'Skill folders',myGames:'MY GAMES',games:'Games',
@@ -80,7 +80,7 @@
   newGameLabel:'Game mới: {0}',mute:'Tắt tiếng',unmute:'Bật tiếng',fullFail:'Trình duyệt này không hỗ trợ toàn màn hình.',
   zipFail:'Hãy giải nén toàn bộ file ZIP trước khi mở index.html.',hi:'Chào! 👋',meow:'Meo~',
   room:'Phòng',close:'Đóng',projects:'DỰ ÁN',
-  soon:'SẮP RA MẮT',inDev:'ĐANG PHÁT TRIỂN',gameInfo:'Thông tin game',visitWeb:'Truy cập web',website:'Website',downloadCv:'Tải CV',unmuteTrailer:'Bật tiếng',adLabel:'Game nổi bật',skip:'Bỏ qua',concept:'Ý TƯỞNG',released:'ĐÃ PHÁT HÀNH',isNew:'MỚI',
+  soon:'SẮP RA MẮT',inDev:'ĐANG PHÁT TRIỂN',gameInfo:'Thông tin game',visitWeb:'Truy cập web',website:'Website',downloadCv:'Tải CV',unmuteTrailer:'Bật tiếng',promoLabel:'Game nổi bật',skip:'Bỏ qua',concept:'Ý TƯỞNG',released:'ĐÃ PHÁT HÀNH',isNew:'MỚI',
   shutDown:'Tắt máy, quay về phòng',backToRoom:'Về phòng',start:'Start',openWindows:'Cửa sổ đang mở',audio:'Âm nhạc',
   mySkill:'KỸ NĂNG',mySkills:'KỸ NĂNG',skillFolders:'Thư mục kỹ năng',myGames:'GAME CỦA TÔI',games:'Game',
   isStarting:'Đang khởi động {0}',

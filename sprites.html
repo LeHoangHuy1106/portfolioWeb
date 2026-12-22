@@ -29,7 +29,7 @@ canvas{width:100%;height:34vh;object-fit:contain;image-rendering:pixelated;backg
 const $=s=>document.querySelector(s),A=window.ATLAS,c=$('canvas'),g=c.getContext('2d')
 let playing=true,image,keys=[],key='',step=0
 function switchSheet(){
- const val=$('#sheet').value,atlas=A[val],url='assets/'+val+'.png'
+ const val=$('#sheet').value,atlas=A[val],url='assets/'+val+'.webp'
  image=new Image();image.onload=show;image.src=url
  $('#get').href=url
  const groups=Array.from(new Set(Object.keys(atlas.rects).map(k=>k.replace(/\d+$/,''))))

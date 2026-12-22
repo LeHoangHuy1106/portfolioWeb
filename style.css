@@ -381,17 +381,24 @@ input[type=range]{accent-color:var(--sun);cursor:pointer;flex:1;min-width:40px}
  .deck{padding-block:.32em}
 }
 /* Intro: rainy house, zoom into the lit window, then fade to the room. */
-#intro{--x:50.7%;--y:54%;--zoom:2.1;position:fixed;inset:0;z-index:20;background:#071629;overflow:hidden;animation:introOut .7s ease-in 4s forwards}
+#intro{--x:50.7%;--y:54%;--zoom:2.1;position:fixed;inset:0;z-index:20;background:#071629;overflow:hidden}
 @media (orientation:portrait){#intro{--x:53.9%;--y:50.7%;--zoom:2.3}}
 #intro img{width:100%;height:100%;object-fit:cover;object-position:var(--x) var(--y);transform-origin:var(--x) var(--y);animation:introZoom 4s cubic-bezier(.55,0,.85,.4) .2s forwards;will-change:transform}
-#intro.out{animation:introOut .45s ease-in forwards}
+#intro.out{animation:introOut .6s ease-in forwards}
+/* Shown only if the room is still loading after the 4 s intro (slow connections): pixel bar, then a reload button. */
+.introLoad{position:absolute;left:50%;bottom:9vh;z-index:2;translate:-50% 0;display:grid;justify-items:center;gap:10px;font:24px/1 Jersey,monospace;letter-spacing:.06em;color:#ffe08a;text-shadow:0 2px 0 #3a1606;opacity:0;animation:introLoadIn .3s 4.3s forwards}
+.introLoad i{display:block;width:min(320px,70vw);height:14px;border:3px solid #ffe08a;background:#071629;box-shadow:3px 3px 0 #010b23}
+.introLoad i::before{content:'';display:block;height:100%;width:var(--p,8%);background:#ffdc80;box-shadow:inset 0 -3px #de8544;transition:width .3s steps(4)}
+.introLoad button{display:none;padding:6px 14px;font:inherit;font-size:20px;color:#071629;background:#ffe08a;border:3px solid #3a1606}
+.introLoad.slow button{display:block}
+@keyframes introLoadIn{to{opacity:1}}
 /* Title over the zoom: always English. */
 .introtitle{position:absolute;left:50%;top:50%;z-index:1;margin:0;translate:-50% -50%;width:max-content;max-width:94vw;text-align:center;font:normal clamp(64px,15vw,280px)/.85 Jersey,monospace;letter-spacing:.03em;color:#ffe08a;text-shadow:0 .04em 0 #6a2a08,.04em .04em 0 #6a2a08,-.025em -.025em 0 #1a0a20,.025em -.025em 0 #1a0a20,-.025em .025em 0 #1a0a20,0 0 .2em #ff9d3d99;opacity:0;animation:introTitle 1.1s cubic-bezier(.2,.8,.3,1.2) .35s forwards}
 @media (orientation:portrait){.introtitle{width:min-content;font-size:clamp(64px,24vw,200px)}} /* two lines: BNA's / Portfolio */
 @keyframes introTitle{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 @keyframes introZoom{to{transform:scale(var(--zoom))}}
 @keyframes introOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#intro img{animation:none}.introtitle{animation:none;opacity:1}#intro{animation:introOut .6s ease-in 3.4s forwards}}
+@media (prefers-reduced-motion:reduce){#intro img{animation:none}.introtitle{animation:none;opacity:1}}
 
 /* About: three stacked paper sheets (About me / Experience / Education). Click a sheet or its tab to bring it forward. */
 .about .board{grid-template-columns:24% 52% 18%}
@@ -1105,33 +1112,33 @@ dialog>.tapfx{position:absolute}
 .ngdemo.nginfo2{margin-top:.1em;padding:.45em 1em .4em;font-size:1.2em;color:#e8f6ff;background:linear-gradient(#2d6da3,#1c4f7d);border-color:#0a1d33;box-shadow:0 4px 0 #04101f,inset 0 2px 0 #6fb2e3;animation:none}
 @media(max-aspect-ratio:1/1),(max-width:700px){.ngdemo.nginfo2{order:5;align-self:stretch}}
 /* My Games ad banners. PC: looping carousel right of the icons, under windows. */
-.adreel{position:absolute;z-index:0;display:flex;flex-direction:column;align-items:center;gap:8px}
-.adview{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:16px;border:3px solid #0a1d33;outline:2px solid #6fb2e3;box-shadow:8px 8px 0 #010b2399,0 0 24px #4fb4ff33;background:#06142a}
-.adtrack{display:flex;height:100%;transition:transform .4s cubic-bezier(.5,0,.3,1)}
-.adslide{flex:0 0 100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
-.adslide img{display:block;width:100%;height:100%;object-fit:cover}
-.adslide:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
-.adnav{position:absolute;top:0;bottom:0;width:max(48px,16%);padding:0;font:bold 26px/1 var(--font);color:#fff;background:none;border:0;opacity:.55;transition:opacity .15s,background .15s;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
-.adnav.prev{background:linear-gradient(90deg,#06142a99,#06142a00)}.adnav.next{background:linear-gradient(270deg,#06142a99,#06142a00)}
-.adnav:hover{opacity:1}.adnav:active{translate:0 2px;color:var(--sun)}
-.adnav.prev{left:0;border-radius:16px 0 0 16px}.adnav.next{right:0;border-radius:0 16px 16px 0}
-.adreel:hover .adnav{opacity:.85}.adreel .adnav:hover,.adnav:focus-visible{opacity:1}
-.addots{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:#06142acc;border:2px solid #0a1d33}
-.addots i{width:12px;height:12px;background:#1c4f7d;border:2px solid #6fb2e3;cursor:pointer}
-.addots i.on{background:var(--sun);border-color:#fff6c2}
-@media(prefers-reduced-motion:reduce){.adtrack{transition:none}}
+.promoreel{position:absolute;z-index:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.promoview{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:16px;border:3px solid #0a1d33;outline:2px solid #6fb2e3;box-shadow:8px 8px 0 #010b2399,0 0 24px #4fb4ff33;background:#06142a}
+.promotrack{display:flex;height:100%;transition:transform .4s cubic-bezier(.5,0,.3,1)}
+.promoslide{flex:0 0 100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.promoslide img{display:block;width:100%;height:100%;object-fit:cover}
+.promoslide:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.promonav{position:absolute;top:0;bottom:0;width:max(48px,16%);padding:0;font:bold 26px/1 var(--font);color:#fff;background:none;border:0;opacity:.55;transition:opacity .15s,background .15s;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.promonav.prev{background:linear-gradient(90deg,#06142a99,#06142a00)}.promonav.next{background:linear-gradient(270deg,#06142a99,#06142a00)}
+.promonav:hover{opacity:1}.promonav:active{translate:0 2px;color:var(--sun)}
+.promonav.prev{left:0;border-radius:16px 0 0 16px}.promonav.next{right:0;border-radius:0 16px 16px 0}
+.promoreel:hover .promonav{opacity:.85}.promoreel .promonav:hover,.promonav:focus-visible{opacity:1}
+.promodots{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:#06142acc;border:2px solid #0a1d33}
+.promodots i{width:12px;height:12px;background:#1c4f7d;border:2px solid #6fb2e3;cursor:pointer}
+.promodots i.on{background:var(--sun);border-color:#fff6c2}
+@media(prefers-reduced-motion:reduce){.promotrack{transition:none}}
 /* Phone: the banners once, one at a time, over the desktop. */
-.adonce{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:#000a;animation:ngPop .18s steps(4)}
-.adcard{position:relative;width:min(92%,60dvh);display:flex;flex-direction:column;gap:8px}
-.adimg{display:block;padding:0;overflow:hidden;border-radius:16px;border:3px solid #0a1d33;outline:2px solid #6fb2e3;background:#06142a;cursor:pointer;animation:adIn .25s ease-out}
-.adimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.adx{position:absolute;top:-14px;right:-10px;z-index:1;width:34px;height:34px;padding:0;font:bold 16px/1 var(--font);color:#fff;background:#d6452f;border:2px solid #fff1d5;cursor:pointer}
-.adprog{display:flex;gap:6px}
-.adprog i{flex:1;height:5px;background:#1c4f7d}
-.adprog i.done{background:var(--sun)}
-.adprog i.on{background:linear-gradient(90deg,var(--sun) 50%,#1c4f7d 50%) 100% 0/200% 100%;animation:adBar 3s linear forwards}
-@keyframes adIn{from{opacity:0}}
-@keyframes adBar{to{background-position:0 0}}
+.promoonce{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:#000a;animation:ngPop .18s steps(4)}
+.promocard{position:relative;width:min(92%,60dvh);display:flex;flex-direction:column;gap:8px}
+.promoimg{display:block;padding:0;overflow:hidden;border-radius:16px;border:3px solid #0a1d33;outline:2px solid #6fb2e3;background:#06142a;cursor:pointer;animation:promoIn .25s ease-out}
+.promoimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.promox{position:absolute;top:-14px;right:-10px;z-index:1;width:34px;height:34px;padding:0;font:bold 16px/1 var(--font);color:#fff;background:#d6452f;border:2px solid #fff1d5;cursor:pointer}
+.promoprog{display:flex;gap:6px}
+.promoprog i{flex:1;height:5px;background:#1c4f7d}
+.promoprog i.done{background:var(--sun)}
+.promoprog i.on{background:linear-gradient(90deg,var(--sun) 50%,#1c4f7d 50%) 100% 0/200% 100%;animation:promoBar 3s linear forwards}
+@keyframes promoIn{from{opacity:0}}
+@keyframes promoBar{to{background-position:0 0}}
 /* Experience: bullet points under a job. */
 .jobs .jobpts{list-style:none;margin:.4em 0 0;padding:0}
 .jobs .jobpts li{position:relative;margin:0 0 .45em;padding-left:1.1em;line-height:1.45}
@@ -1144,7 +1151,7 @@ dialog>.tapfx{position:absolute}
 .sheet ul.jobpts li{position:relative;margin:0 0 .45em;padding-left:1.1em;line-height:1.45}
 .sheet ul.jobpts li:before{content:'▸';position:absolute;left:0;top:0;color:#a0522d}
 .sheet .sheetrule{border:0;border-top:2px dashed #8a6d4566;margin:1em 0 .6em}
-.addots i{position:relative}.addots i:after{content:"";position:absolute;inset:-7px}
+.promodots i{position:relative}.promodots i:after{content:"";position:absolute;inset:-7px}
 /* About: contact facts on a small pinned card under the portrait (left column). */
 .pinboard .polaroid{width:64%}
 .pinboard .board{align-items:start}

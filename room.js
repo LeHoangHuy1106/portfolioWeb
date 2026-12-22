@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let tall=false,mode='',layout,frame=0,wake=99,active='home',hover='',ready=false,muted=false;
 let reduced=fx.motion.matches;
-function load(id,ext='png'){
+function load(id,ext='webp'){
  if(!bank[id]){let img=bank[id]=new Image();img.src='assets/'+id+'.'+ext}
  return bank[id].decode()
 }
@@ -15,7 +15,7 @@ function sprite(id,key,x,y,w,h,context=g){
 }
 function icon(key,cls='',sheet='interface'){
  const [x,y,w,h]=A[sheet].rects[key],[W,H]=A[sheet].size
- return '<span aria-hidden="true" class="sprite '+cls+'" style="aspect-ratio:'+w+'/'+h+';background-image:url(assets/'+sheet+'.png);background-position:'+x/(W-w)*100+'% '+y/(H-h)*100+'%;background-size:'+W/w*100+'% '+H/h*100+'%"></span>'
+ return '<span aria-hidden="true" class="sprite '+cls+'" style="aspect-ratio:'+w+'/'+h+';background-image:url(assets/'+sheet+'.webp);background-position:'+x/(W-w)*100+'% '+y/(H-h)*100+'%;background-size:'+W/w*100+'% '+H/h*100+'%"></span>'
 }
 let msgTimer
 function notify(s){clearTimeout(msgTimer);$('#toast').textContent=s;$('#toast').classList.add('show');msgTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600)}
@@ -240,13 +240,18 @@ const vidHost=document.createElement('div');vidHost.setAttribute('aria-hidden','
 vidHost.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1'
 document.body.append(vidHost)
 for(let [key,path] of Object.entries(cfg.videos))if(path){
- let v=vids[key]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src=path
- v.style.cssText='width:2px;height:2px';vidHost.append(v);if(!reduced)v.play().catch(()=>{})
- // Loop from memory: the clip is small, so once it is fully downloaded it plays from a blob. Jumping back
- // to the start then never waits on the network (servers without range requests made it freeze at each loop).
- fetch(path).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const t=v.currentTime;v.src=URL.createObjectURL(b)
-  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t%(v.duration||1)}catch{}if(!reduced&&active==='home')v.play().catch(()=>{})},{once:true})}).catch(()=>{})
+ let v=vids[key]=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto'
+ v.style.cssText='width:2px;height:2px';vidHost.append(v)
 }
+// Screen clips download only after the room is drawn (they would slow the first paint on a slow line).
+// Loop from memory: each clip is fetched once and plays from a blob, so jumping back to the start never waits
+// on the network (servers without range requests made it freeze at each loop). Plain URL if the fetch fails.
+;(function startVids(){
+ if(!ready)return setTimeout(startVids,300)
+ for(let [key,path] of Object.entries(cfg.videos))if(path&&vids[key]){const v=vids[key]
+  const go=src=>{v.src=src;if(!reduced&&active==='home')v.play().catch(()=>{})}
+  fetch(path).then(r=>r.ok?r.blob():Promise.reject()).then(b=>go(URL.createObjectURL(b)),()=>go(path))}
+})()
 // Each draw copies the current video frame once into a small canvas, and the warp reads from that copy
 // (the warp draws the picture in many small pieces; reading the video itself each time was the slow part).
 const frameCopy={}
@@ -500,6 +505,9 @@ function arrangeTall(m){
  m.polygons.cat=[m.polygons.cat[0]+TALL_MOVE.cat[0],m.polygons.cat[1]+TALL_MOVE.cat[1],m.polygons.cat[2],m.polygons.cat[3]]
  return m
 }
+// On the first load the intro picture goes first (the room downloads while the intro plays), at most 4 s.
+const introFirst=new Promise(r=>{const i=document.querySelector('#intro img');if(!i||i.complete)return r()
+ i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,4000)})
 // Wide art rows that must stay visible when the room is cropped to fill a wide window.
 const WIDE_KEEP=[92,912]
 let artTop=0
@@ -507,6 +515,7 @@ async function resize(){
  const id=++req,portrait=innerWidth<innerHeight,next=portrait?'tall':'wide',l=A[next]
  // Keep the old stage at its own aspect ratio while the other orientation decodes.
  if(mode!==next){
+  if(!mode)await introFirst
   await Promise.all([load(next),load('developer-'+next,'webp'),load(next+'-base','webp'),load('motion'),load('cat')])
   if(req!==id)return
  }

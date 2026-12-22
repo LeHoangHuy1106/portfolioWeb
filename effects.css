@@ -5,7 +5,7 @@
  cursor:url(assets/cursor/hand48.png) 19 1,pointer!important
 }
 #intro,#intro *,#page .skboot,#page .skboot *{cursor:url(assets/cursor/wait48.png) 24 24,wait!important}
-.staticFx,.rainFx,.flashFx,.introMeter,.adview::after,.marqueeFx,.levelsFx,.letterFx,.copiedFx,.newb::after,.gdshots button::after{pointer-events:none}
+.staticFx,.rainFx,.flashFx,.introMeter,.promoview::after,.marqueeFx,.levelsFx,.letterFx,.copiedFx,.newb::after,.gdshots button::after{pointer-events:none}
 .staticFx{position:fixed;z-index:50;left:0;top:0;width:120%;height:120%;image-rendering:pixelated}
 #modal.closing{pointer-events:none;animation:none}
 #modal.closing::backdrop{animation:dimOut 145ms steps(3) both}
@@ -44,8 +44,8 @@
 .skboot p::after{content:'█';margin-left:.2em}
 .skboot p::after,#time span{animation:blinkBlock 1s steps(1) infinite}
 @keyframes blinkBlock{50%{opacity:.17}}
-.adreel .adtrack{transition:transform .34s steps(6)}
-.adview::after,.gdshots button::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffe094;animation:rimGlow 3.6s steps(5) infinite alternate}
+.promoreel .promotrack{transition:transform .34s steps(6)}
+.promoview::after,.gdshots button::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffe094;animation:rimGlow 3.6s steps(5) infinite alternate}
 @keyframes rimGlow{from{opacity:.06}to{opacity:.78}}
 .gthumb .gbadges .newb{position:relative;inset:auto;overflow:hidden;animation:none}
 .newb::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#fff7bca6 45%,transparent 63%);animation:badgeGleam 3s steps(8) infinite}
@@ -64,7 +64,7 @@
 @keyframes gdNudge{0%,100%{transform:translateY(-2px)}33%{transform:translate(-1px,-2px)}66%{transform:translate(1px,-2px)}}
 @media(prefers-reduced-motion:no-preference){
  :is(.btn,.close):active{transform:translateY(2px);translate:none;box-shadow:inset 0 0 0 2px currentColor,0 1px #031024;animation:none}
- button:active:not(.zone,.btn,.close,.adnav,.adslide,.lbprev,.lbnext,.lbclose){translate:0 2px}
+ button:active:not(.zone,.btn,.close,.promonav,.promoslide,.lbprev,.lbnext,.lbclose){translate:0 2px}
 }
 
 /* Pinboard, spotlight, radio and contact. */
@@ -108,24 +108,24 @@
  #modal.audiopop #tracks{max-height:29dvh}
 }
 @media(prefers-reduced-motion:reduce){
- .flashFx,.rainFx,.introMeter,.newb::after,.adview::after{display:none}
+ .flashFx,.rainFx,.introMeter,.newb::after,.promoview::after{display:none}
 }
 
 /* Ad popup after the intro: the banner alone, 4:3, rounded like the My Games carousel. */
-dialog.adpop{width:min(66vw,calc(75dvh*4/3));max-width:92vw;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;animation:adPopIn .32s cubic-bezier(.2,1.4,.4,1)}
-.adpopimg{display:block;width:100%;border-radius:16px;overflow:hidden;border:3px solid #0a1d33;outline:2px solid #6fb2e3;box-shadow:8px 8px 0 #010b2399,0 0 30px #4fb4ff44}
-.adpopimg img{display:block;width:100%;height:auto;aspect-ratio:4/3}
-.adpopimg:hover{outline-color:var(--sun)}
-dialog.adpop>.close{top:-14px;right:-14px;width:38px;height:38px;font:28px/1 Jersey,monospace;color:#fff;background:#d8403a;border:3px solid #0a1d33;box-shadow:3px 3px 0 #010b23;border-radius:0;image-rendering:pixelated}
-dialog.adpop>.close:hover{background:#f05a4c}
-@keyframes adPopIn{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
-@media (max-width:699px){dialog.adpop{width:92vw}dialog.adpop>.close{top:-12px;right:-6px}}
-@media (prefers-reduced-motion:reduce){dialog.adpop{animation:none}}
+dialog.promopop{width:min(66vw,calc(75dvh*4/3));max-width:92vw;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;animation:promoPopIn .32s cubic-bezier(.2,1.4,.4,1)}
+.promopopimg{display:block;width:100%;border-radius:16px;overflow:hidden;border:3px solid #0a1d33;outline:2px solid #6fb2e3;box-shadow:8px 8px 0 #010b2399,0 0 30px #4fb4ff44}
+.promopopimg img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.promopopimg:hover{outline-color:var(--sun)}
+dialog.promopop>.close{top:-14px;right:-14px;width:38px;height:38px;font:28px/1 Jersey,monospace;color:#fff;background:#d8403a;border:3px solid #0a1d33;box-shadow:3px 3px 0 #010b23;border-radius:0;image-rendering:pixelated}
+dialog.promopop>.close:hover{background:#f05a4c}
+@keyframes promoPopIn{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:699px){dialog.promopop{width:92vw}dialog.promopop>.close{top:-12px;right:-6px}}
+@media (prefers-reduced-motion:reduce){dialog.promopop{animation:none}}
 
 /* Banner loading state: dark tile with a small pixel spinner until the picture arrives (no alt-text box). */
-.adpopimg,.adslide,.adimg{background:#06142a}
-.adpopimg img,.adslide img,.adimg img{opacity:0;transition:opacity .2s}
-.adok img{opacity:1}
-.adpopimg:not(.adok),.adslide:not(.adok),.adimg:not(.adok){background:#06142a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%236fb2e3' d='M10 0h4v6h-4zM10 18h4v6h-4zM0 10h6v4H0zM18 10h6v4h-6z'/%3E%3Cpath fill='%236fb2e355' d='M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z'/%3E%3C/svg%3E") center/32px no-repeat;animation:adSpin .8s steps(3) infinite alternate}
-.adfail img{opacity:0}
-@keyframes adSpin{from{background-size:26px}to{background-size:38px}}
+.promopopimg,.promoslide,.promoimg{background:#06142a}
+.promopopimg img,.promoslide img,.promoimg img{opacity:0;transition:opacity .2s}
+.promook img{opacity:1}
+.promopopimg:not(.promook),.promoslide:not(.promook),.promoimg:not(.promook){background:#06142a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%236fb2e3' d='M10 0h4v6h-4zM10 18h4v6h-4zM0 10h6v4H0zM18 10h6v4h-6z'/%3E%3Cpath fill='%236fb2e355' d='M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z'/%3E%3C/svg%3E") center/32px no-repeat;animation:promoSpin .8s steps(3) infinite alternate}
+.promofail img{opacity:0}
+@keyframes promoSpin{from{background-size:26px}to{background-size:38px}}

@@ -3,7 +3,7 @@ let track=0,bootTimer,clockTimer,prevFocus;
 const roomButton=()=>'<button class="btn back" data-go="home"><b>←</b> '+T('room')+'</button>'
 const topbar=(title,right='')=>'<header>'+roomButton()+'<h1>'+title+'</h1><aside>'+right+'</aside></header>'
 const art=(key,cls='')=>icon(key,cls,'games')
-// A game's picture: its cover image (lazy) if it has one, otherwise its sprite from games.png.
+// A game's picture: its cover image (lazy) if it has one, otherwise its sprite from games.webp.
 // App icon when the game has one (assets/games/icons), else the cover crop.
 const gicon=(v,lazy=true)=>v.icon?'<img class="cover appicon" src="'+esc(v.icon)+'" alt=""'+(lazy?' loading="lazy" decoding="async"':'')+'>':cover(v,'',lazy)
 const cover=(v,cls='',lazy=true)=>v.cover?'<img class="cover '+cls+'" src="'+esc(v.cover)+'" alt=""'+(lazy?' loading="lazy" decoding="async"':'')+'>':art(v.art,cls)
@@ -152,8 +152,8 @@ function projects(){
 let wins=[],winZ=10,startOpen=false,lastPtr='mouse'
 const TONES=['#c9a26b','#ffe071','#e6cfa4','#ff9488']
 const fileName=s=>L(s.name)
-// Pixel skill icons live in assets/icons/skill-<name>.png (e.g. "Node.js" -> skill-node-js.png). Set icon:"" in config.js to use the text glyph instead.
-const skillIcon=s=>s.icon??('assets/icons/skill-'+String(L(s.name)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png')
+// Pixel skill icons live in assets/icons/skill-<name>.webp (e.g. "Node.js" -> skill-node-js.webp). Set icon:"" in config.js to use the text glyph instead.
+const skillIcon=s=>s.icon??('assets/icons/skill-'+String(L(s.name)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp')
 const skillImg=(s,cls)=>skillIcon(s)?'<img class="'+cls+'" src="'+esc(skillIcon(s))+'" alt="" aria-hidden="true" draggable="false">':''
 // Shared desktop shell for My Skill and the My Games desktop (inside the PC monitor on landscape).
 function deskShell(title,listLabel,iconsHtml,menuHtml){
@@ -192,8 +192,8 @@ function deskInit(){
 function skills(){
  page.innerHTML=deskShell(T('mySkill'),T('skillFolders'),cfg.skills.map(([k,n],i)=>'<button class="dicon" role="listitem" data-dfolder="'+i+'">'+icon(k)+'<span>'+esc(L(n))+'</span></button>').join(''),cfg.skills.map(([k,n],i)=>'<button data-dfolder="'+i+'">'+icon(k)+'<span>'+esc(L(n))+'</span></button>').join(''))
  deskInit()
- adReel() // same featured-games banner as My Games (phone: once per visit, shared with My Games)
- osBoot(T('mySkills'),'room.skillBoot',T('bootSkills'),()=>{if(active!=='skills')return;if(!langRerender&&innerWidth>innerHeight&&innerWidth>=750&&!wins.length)openFolderWin(0,false);adOnce()})
+ promoReel() // same featured-games banner as My Games (phone: once per visit, shared with My Games)
+ osBoot(T('mySkills'),'room.skillBoot',T('bootSkills'),()=>{if(active!=='skills')return;if(!langRerender&&innerWidth>innerHeight&&innerWidth>=750&&!wins.length)openFolderWin(0,false);promoOnce()})
 }
 // My Games as a desktop: the arcade, the right PC monitor and the menu all open it.
 // Newest year first, in reading order (left to right, top to bottom); same year: config order.
@@ -203,29 +203,29 @@ function gamedesk(){
  page.innerHTML=deskShell(T('myGames'),T('games'),deskGames().map(([v,i])=>'<button class="dicon dgame" role="listitem" data-dgame="'+i+'"><span class="gthumb'+(v.icon?' app':'')+'">'+gicon(v)+deskBadges(v)+'</span><span>'+esc(v.name)+'</span></button>').join(''),deskGames().map(([v,i])=>'<button data-dgame="'+i+'"><span class="smthumb'+(v.icon?' app':'')+'">'+gicon(v)+'</span><span>'+esc(v.name)+'</span></button>').join(''))
  page.querySelector('.dicons')?.style.setProperty('--cols',Math.ceil(cfg.games.length/4))
  deskInit()
- adReel()
- osBoot(T('myGames'),'room.gameDeskBoot',T('bootGames'),()=>{const i=pendingGame;pendingGame=-1;if(active==='gamedesk'&&i>=0)openGameWin(i);else if(active==='gamedesk')adOnce()},'pad')
+ promoReel()
+ osBoot(T('myGames'),'room.gameDeskBoot',T('bootGames'),()=>{const i=pendingGame;pendingGame=-1;if(active==='gamedesk'&&i>=0)openGameWin(i);else if(active==='gamedesk')promoOnce()},'pad')
 }
-// Ad banners (cfg.adBanners, each linked to a newGames entry).
-// Light copies in assets/ads: 640 px for phones, 1024 px for PCs; WebP first, JPG if WebP is missing or fails.
-const adPhone=()=>matchMedia('(max-width:699px)').matches
-const adSrc=(base,ext)=>base+'-'+(adPhone()?640:1024)+'.'+ext
-function adPic(base,alt=''){
- return '<img src="'+esc(adSrc(base,'webp'))+'" data-jpg="'+esc(adSrc(base,'jpg'))+'" alt="'+esc(alt)+'" width="960" height="720" draggable="false" decoding="async"'
-  +' onload="this.parentNode.classList.add(\'adok\')" onerror="if(this.dataset.jpg&&!this.src.endsWith(\'.jpg\')){this.src=this.dataset.jpg}else{this.parentNode.classList.add(\'adok\',\'adfail\')}">'
+// Ad banners (cfg.promoBanners, each linked to a newGames entry).
+// Light copies in assets/promo: 640 px for phones, 1024 px for PCs; WebP first, JPG if WebP is missing or fails.
+const promoPhone=()=>matchMedia('(max-width:699px)').matches
+const promoSrc=(base,ext)=>base+'-'+(promoPhone()?640:1024)+'.'+ext
+function promoPic(base,alt=''){
+ return '<img src="'+esc(promoSrc(base,'webp'))+'" data-jpg="'+esc(promoSrc(base,'jpg'))+'" alt="'+esc(alt)+'" width="960" height="720" draggable="false" decoding="async"'
+  +' onload="this.parentNode.classList.add(\'promook\')" onerror="if(this.dataset.jpg&&!this.src.endsWith(\'.jpg\')){this.src=this.dataset.jpg}else{this.parentNode.classList.add(\'promook\',\'promofail\')}">'
 }
-const adList=()=>(cfg.adBanners||[]).map(a=>({...a,ng:(cfg.newGames||[]).find(n=>n.game===a.game)})).filter(a=>a.ng&&a.img)
+const promoList=()=>(cfg.promoBanners||[]).map(a=>({...a,ng:(cfg.newGames||[]).find(n=>n.game===a.game)})).filter(a=>a.ng&&a.img)
 const deskWide=()=>innerWidth>innerHeight&&innerWidth>=750
 // PC: a looping carousel in the free space right of the icons; it stays on the desktop under any window.
-function adReel(){
- const desk=$('#desk'),list=adList();if(!desk||list.length<1)return
- const el=document.createElement('div');el.className='adreel';el.setAttribute('role','region');el.setAttribute('aria-label',T('adLabel'))
+function promoReel(){
+ const desk=$('#desk'),list=promoList();if(!desk||list.length<1)return
+ const el=document.createElement('div');el.className='promoreel';el.setAttribute('role','region');el.setAttribute('aria-label',T('promoLabel'))
  const slides=[...list,list[0]] // the copy of the first lets the loop wrap without a jump
- el.innerHTML='<div class="adview"><div class="adtrack">'+slides.map((a,k)=>'<button class="adslide" data-ad="'+(k%list.length)+'"'+(k>=list.length?' aria-hidden="true" tabindex="-1"':'')+' aria-label="'+esc(a.game)+'">'+adPic(L(a.img))+'</button>').join('')+'</div>'
-  +(list.length>1?'<button class="adnav prev" aria-label="‹">‹</button><button class="adnav next" aria-label="›">›</button>':'')+'</div>'
-  +(list.length>1?'<div class="addots">'+list.map((_,k)=>'<i data-dot="'+k+'"></i>').join('')+'</div>':'')
+ el.innerHTML='<div class="promoview"><div class="promotrack">'+slides.map((a,k)=>'<button class="promoslide" data-promo="'+(k%list.length)+'"'+(k>=list.length?' aria-hidden="true" tabindex="-1"':'')+' aria-label="'+esc(a.game)+'">'+promoPic(L(a.img))+'</button>').join('')+'</div>'
+  +(list.length>1?'<button class="promonav prev" aria-label="‹">‹</button><button class="promonav next" aria-label="›">›</button>':'')+'</div>'
+  +(list.length>1?'<div class="promodots">'+list.map((_,k)=>'<i data-dot="'+k+'"></i>').join('')+'</div>':'')
  desk.querySelector('.dicons').after(el)
- const track=el.querySelector('.adtrack');let i=0,hover=false,timer
+ const track=el.querySelector('.promotrack');let i=0,hover=false,timer
  const dots=()=>el.querySelectorAll('[data-dot]').forEach((d,k)=>d.classList.toggle('on',k===i%list.length))
  const go=(n,anim=true)=>{track.style.transition=anim?'':'none';i=n;track.style.transform='translateX('+(-i*100)+'%)';dots()}
  track.addEventListener('transitionend',()=>{if(i>=list.length)go(0,false);if(i<0)go(list.length-1,false)})
@@ -238,14 +238,14 @@ function adReel(){
  const nav=f=>{f();restart()}
  el.addEventListener('pointerenter',()=>hover=true);el.addEventListener('pointerleave',()=>hover=false)
  // React on press, not on click: a click is lost if the pointer drifts off the arrow before release.
- el.addEventListener('pointerdown',e=>{if(e.button>0)return;const n=e.target.closest('.adnav');if(!n)return;e.preventDefault();e.stopPropagation();nav(n.classList.contains('next')?next:prev)})
+ el.addEventListener('pointerdown',e=>{if(e.button>0)return;const n=e.target.closest('.promonav');if(!n)return;e.preventDefault();e.stopPropagation();nav(n.classList.contains('next')?next:prev)})
  el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();nav(next)}else if(e.key==='ArrowLeft'){e.preventDefault();nav(prev)}})
  const onKey=e=>{if(!el.isConnected){removeEventListener('keydown',onKey);return}if(!hover||e.target.closest?.('input,textarea')||el.contains(e.target))return;if(e.key==='ArrowRight')nav(next);else if(e.key==='ArrowLeft')nav(prev)}
  addEventListener('keydown',onKey)
  el.addEventListener('click',e=>{e.stopPropagation()
-  const an=e.target.closest('.adnav');if(an){if(!e.detail)nav(an.classList.contains('next')?next:prev);return} // mouse handled on pointerdown; keyboard Enter/Space clicks with detail 0
+  const an=e.target.closest('.promonav');if(an){if(!e.detail)nav(an.classList.contains('next')?next:prev);return} // mouse handled on pointerdown; keyboard Enter/Space clicks with detail 0
   const d=e.target.closest('[data-dot]');if(d)return nav(()=>go(+d.dataset.dot))
-  const s=e.target.closest('[data-ad]');if(s)newGamePop(list[+s.dataset.ad].ng)})
+  const s=e.target.closest('[data-promo]');if(s)newGamePop(list[+s.dataset.promo].ng)})
  // Size: fill the space right of the icons (4:3), centred, but never further left than ~11% from the right edge (My Skill has one narrow icon column); hidden on narrow or portrait screens.
  const fit=()=>{const ic=desk.querySelector('.dicons');if(!ic)return
   const W=desk.clientWidth,H=desk.clientHeight,dr=desk.getBoundingClientRect(),x0=Math.max(0,...[...ic.children].map(c=>c.getBoundingClientRect().right-dr.left))+32,fw=W-x0-32,fh=H-64
@@ -255,20 +255,20 @@ function adReel(){
  const ro=new ResizeObserver(fit);ro.observe(desk);fit();dots()
 }
 // Phone: the banners once per visit, one after the other (no sliding), then gone.
-let adShown=false
-function adOnce(){
- if(adShown||deskWide()||dlg.open)return
- const list=adList(),desk=$('#desk');if(!list.length||!desk)return
- adShown=true
- const el=document.createElement('div');el.className='adonce';let k=0,t
+let promoShown=false
+function promoOnce(){
+ if(promoShown||deskWide()||dlg.open)return
+ const list=promoList(),desk=$('#desk');if(!list.length||!desk)return
+ promoShown=true
+ const el=document.createElement('div');el.className='promoonce';let k=0,t
  const show=()=>{if(k>=list.length||!el.isConnected){end();return}
-  el.innerHTML='<div class="adcard"><button class="adx" aria-label="'+T('skip')+'">✕</button><button class="adimg" aria-label="'+esc(list[k].game)+'">'+adPic(L(list[k].img))+'</button>'
-   +'<div class="adprog">'+list.map((_,j)=>'<i class="'+(j<k?'done':j===k?'on':'')+'"></i>').join('')+'</div></div>'
+  el.innerHTML='<div class="promocard"><button class="promox" aria-label="'+T('skip')+'">✕</button><button class="promoimg" aria-label="'+esc(list[k].game)+'">'+promoPic(L(list[k].img))+'</button>'
+   +'<div class="promoprog">'+list.map((_,j)=>'<i class="'+(j<k?'done':j===k?'on':'')+'"></i>').join('')+'</div></div>'
   clearTimeout(t);t=setTimeout(()=>{k++;show()},3000)}
  const end=()=>{clearTimeout(t);el.remove()}
  el.addEventListener('click',e=>{e.stopPropagation()
-  if(e.target.closest('.adx')){end();return}
-  const im=e.target.closest('.adimg');if(im){const n=list[k].ng;end();newGamePop(n);return}
+  if(e.target.closest('.promox')){end();return}
+  const im=e.target.closest('.promoimg');if(im){const n=list[k].ng;end();newGamePop(n);return}
   k++;show()})
  desk.append(el);show()
 }
@@ -545,7 +545,7 @@ function contactLinks(){
   ['whatsapp','WhatsApp',cfg.whatsapp&&'https://wa.me/'+cfg.whatsapp,phone,cfg.whatsapp&&'+'+cfg.whatsapp],
   ['zalo','Zalo',cfg.zalo&&'https://zalo.me/'+cfg.zalo,phone,cfg.zalo]
  ]
- return '<ul class="clinks">'+rows.map(([k,label,href,shown,copy])=>'<li'+(href?'':' class="off"')+'><img src="assets/icons/contact-'+k+'.png" alt="" aria-hidden="true" draggable="false"><span><small>'+esc(label)+'</small>'+(href?'<a href="'+esc(href)+'"'+(href.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+esc(shown)+'</a>':'<i>'+T('comingSoon')+'</i>')+'</span>'+(href?'<button type="button" data-ccopy="'+esc(copy)+'" aria-label="'+esc(T('copyX',label))+'">'+T('copy')+'</button>':'')+'</li>').join('')+'</ul>'
+ return '<ul class="clinks">'+rows.map(([k,label,href,shown,copy])=>'<li'+(href?'':' class="off"')+'><img src="assets/icons/contact-'+k+'.webp" alt="" aria-hidden="true" draggable="false"><span><small>'+esc(label)+'</small>'+(href?'<a href="'+esc(href)+'"'+(href.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+esc(shown)+'</a>':'<i>'+T('comingSoon')+'</i>')+'</span>'+(href?'<button type="button" data-ccopy="'+esc(copy)+'" aria-label="'+esc(T('copyX',label))+'">'+T('copy')+'</button>':'')+'</li>').join('')+'</ul>'
 }
 function contactPop(){
  dlg.classList.add('contactpop')
@@ -553,7 +553,8 @@ function contactPop(){
 }
 const list=cfg.tracks
 audio.volume=.25 // background music starts at 25% (no saved volume: every visit starts here)
-if(list.length)audio.src=list[0].src
+// The first track is attached only once the room is up, so it doesn't compete with the room's pictures.
+const musicSrc=()=>{if(list.length&&!audio.getAttribute('src'))audio.src=list[track].src}
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00'
 // Audio player: a popup over whatever is on screen (room or desktop). Music keeps playing when it closes.
 // The popup's Mute and volume touch only the music; effects keep their own level. The room speaker mutes everything.
@@ -584,7 +585,7 @@ function updatePlayer(){
 async function startTrack(i){
  if(!list.length)return
  i=(i+list.length)%list.length
- if(track!==i||audio.error){track=i;audio.src=list[i].src}
+ if(track!==i||audio.error||!audio.getAttribute('src')){track=i;audio.src=list[i].src}
  if(musicMuted)musicMute(false)
  try{await audio.play()}catch(e){if(e.name!=='AbortError')notify(T('playFail'))}
  updatePlayer()
@@ -635,6 +636,8 @@ const gestures=['pointerdown','pointerup','touchend','keydown']
 function stopWaiting(){gestures.forEach(t=>document.removeEventListener(t,onGesture,true))}
 async function autoStart(){
  if(!list.length||musicOff()||muted||!audio.paused)return stopWaiting(),true
+ if(!ready)return false
+ musicSrc()
  try{autoStarting=true;await audio.play();stopWaiting();updatePlayer();return true}
  catch{return false}
  finally{autoStarting=false}
@@ -645,18 +648,24 @@ function onGesture(e){
  autoStart()
 }
 gestures.forEach(t=>document.addEventListener(t,onGesture,true))
-autoStart()
+;(function first(){ready?autoStart():setTimeout(first,300)})()
 // Intro overlay (index.html #intro): plays in full (~4 s) on every visit and reload; it cannot be skipped.
 ;(()=>{
  const intro=document.getElementById('intro');if(!intro)return
- let done=false
- const finish=()=>{if(done)return;done=true;intro.remove();fx.motion.removeEventListener('change',finish);document.removeEventListener('keydown',onKey,true)}
+ let done=false,leaving=false
+ const t0=performance.now(),MIN=reduced?3400:4000,bar=intro.querySelector('.introLoad')
+ const finish=()=>{if(done)return;done=true;intro.remove();document.removeEventListener('keydown',onKey,true)}
  function onKey(e){if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')e.preventDefault();e.stopPropagation()} // keys do nothing until the room shows
- if(reduced){finish();return}
- fx.motion.addEventListener('change',finish,{once:true})
- intro.addEventListener('animationend',e=>{if(e.target===intro)finish()})
- // Fallback in case animationend never arrives (e.g. animations disabled): only while the tab is visible.
- setTimeout(function check(){if(done)return;document.visibilityState==='visible'?finish():setTimeout(check,1000)},5500)
+ const leave=()=>{if(leaving)return;leaving=true;intro.classList.add('out')
+  intro.addEventListener('animationend',e=>{if(e.target===intro)finish()});setTimeout(finish,900)}
+ // The intro plays its 4 s, then waits (with a loading bar) until the room has drawn; on a slow line a reload button shows after 25 s.
+ ;(function check(){
+  if(leaving)return
+  const t=performance.now()-t0
+  try{if(bar){const imgs=Object.values(bank),n=imgs.length||1,ok=imgs.filter(i=>i.complete&&i.naturalWidth).length
+   bar.style.setProperty('--p',Math.max(8,Math.round((ready?1:ok/(n+1))*100))+'%');if(t>25000)bar.classList.add('slow')}}catch{}
+  if(t>=MIN&&ready&&document.visibilityState==='visible')leave();else setTimeout(check,200)
+ })()
  document.addEventListener('keydown',onKey,true)
 })()
 
@@ -750,21 +759,22 @@ function newGamePop(n){
 }
 // Ad popup: only the game's banner picture over the dark backdrop. ✕ or the backdrop closes it;
 // the banner itself opens the game's "new game" popup (trailer, APK, game info).
-function adPop(n){
- const b=(cfg.adBanners||[]).find(x=>x.game===n.game);if(!b)return newGamePop(n)
+function promoPop(n){
+ const b=(cfg.promoBanners||[]).find(x=>x.game===n.game);if(!b)return newGamePop(n)
  if(dlg.open)closeModal(true)
  toggleMenu(false)
- dlg.classList.add('adpop')
- modal('<button class="adpopimg" data-adopen aria-label="'+esc(n.game)+'">'+adPic(L(b.img),n.game)+'</button>')
- dlg.querySelector('[data-adopen]').addEventListener('click',()=>{closeModal(true);newGamePop(n)})
+ dlg.classList.add('promopop')
+ modal('<button class="promopopimg" data-promoopen aria-label="'+esc(n.game)+'">'+promoPic(L(b.img),n.game)+'</button>')
+ dlg.querySelector('[data-promoopen]').addEventListener('click',()=>{closeModal(true);newGamePop(n)})
  chime(535)
 }
 // Auto-show on every page load, as soon as the room is visible (right after the intro), unless something else is open.
 ;(()=>{
  const n=(cfg.newGames||[]).find(x=>x.autoShow);if(!n)return
- // Fetch the banner during the intro so it is ready when the popup opens.
- const b=(cfg.adBanners||[]).find(x=>x.game===n.game);if(b){const im=new Image();im.onerror=()=>{new Image().src=adSrc(L(b.img),'jpg')};im.src=adSrc(L(b.img),'webp')}
- const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)adPop(n)}
+ // Fetch the banner as soon as the room is drawn (while the intro fades), so it is ready when the popup opens.
+ const b=(cfg.promoBanners||[]).find(x=>x.game===n.game)
+ ;(function pre(){if(!ready)return setTimeout(pre,150);if(b){const im=new Image();im.onerror=()=>{new Image().src=promoSrc(L(b.img),'jpg')};im.src=promoSrc(L(b.img),'webp')}})()
+ const wait=()=>{if($('#intro')||!ready){setTimeout(wait,50);return}if(active==='home'&&!dlg.open)promoPop(n)}
  wait()
 })()
 // Device / browser Back steps back through the site instead of leaving it.
