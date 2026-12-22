@@ -148,7 +148,7 @@ const roomFx=(()=>{
  const sheet=new Image()
  sheet.src='assets/lofi.webp?v=2'
  const loaded=()=>sheet.complete&&sheet.naturalWidth>0
- const hints=['arcade','codeScreen','gameScreen','board','mail','radio','cat'].filter(k=>k!=='mail'||!window.ROOM?.privateMode)
+ const hints=['arcade','codeScreen','gameScreen','board','mail','radio','cat'].filter(k=>!window.ROOM?.privateMode||(k!=='mail'&&k!=='board'))
  let elapsed=0,last=0,hint='',stormAt=35000+Math.random()*20000,lightning=0
  let walkAt=11500,stretchAt=21500,stretch=-1,cycle=0,pet=null,walking=false,near=false
  let zone=null,zoneX=0,zoneY=0,artScale=1
@@ -358,6 +358,8 @@ const roomFx=(()=>{
   for(let i=0;i<4;i++)g.fillRect(-12+i*3,i*3,24-i*6,3)
   g.restore()
  }
- return {update,setScale(value){artScale=value},developer,monitor,keyboard,fitWall,clock,street,dust,screen,cat,trackCat,catNear,label,
+ // Start a stretch right away (private build: tapping the developer). The 25–30 s rhythm continues after it.
+ function stretchNow(){if(stretch<0)stretchAt=elapsed}
+ return {update,stretchNow,setScale(value){artScale=value},developer,monitor,keyboard,fitWall,clock,street,dust,screen,cat,trackCat,catNear,label,
   get stretching(){return stretch>=0},get hint(){return hint},get walking(){return walking}}
 })()

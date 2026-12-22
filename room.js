@@ -66,7 +66,8 @@ const points={
  arcade:['My Games','gamedesk'],codeScreen:['My Skill','skills'],gameScreen:['My Games','gamedesk'],board:['About Me','about'],mail:['Contact','contact'],
  radio:['Audio','radio'],cat:['Wake the cat','cat'],sword:['Painting','swing'],race:['Painting','swing'],jet:['Painting','swing'],developer:['About Me','about'],cupCoffee:['Coffee','coffee'],lamp:['Desk lamp','lamp'],figure:['Holy Sword of Kala','game:Holy Sword of Kala']
 }
-if(cfg.privateMode)delete points.mail // private build: no Contact spot
+// Private build: no Contact spot and no About page; the cork board sways and the developer stretches instead.
+if(cfg.privateMode){delete points.mail;points.board[1]='sway';points.developer[1]='stretch'}
 const menu=$('#menu'),map=$('#map')
 function toggleMenu(flag){map.hidden=!flag; menu.setAttribute('aria-expanded',String(flag))}
 menu.onclick=()=>toggleMenu(map.hidden)
@@ -75,7 +76,8 @@ function roomLabels(){
  for(const k in points)if(DICT.en['pt:'+k])points[k][0]=T('pt:'+k)
  for(const k of ['sword','race','jet'])points[k][0]=T('pt:painting')
  for(const n of cfg.newGames||[])if(points[n.painting])points[n.painting][0]=T('newGameLabel',n.game)
- map.innerHTML=['arcade','codeScreen','board','mail','radio','cat'].filter(k=>points[k]).map(k=>'<button data-room="'+k+'">'+esc(points[k][0])+'</button>').join('')
+ if(cfg.privateMode){points.board[0]=T('pt:corkboard');points.developer[0]=T('pt:stretch')}
+ map.innerHTML=['arcade','codeScreen','board','mail','radio','cat'].filter(k=>points[k]&&points[k][1]!=='sway').map(k=>'<button data-room="'+k+'">'+esc(points[k][0])+'</button>').join('')
 }
 roomLabels()
 map.onclick=e=>{const k=e.target.dataset.room;if(k){toggleMenu(false);act(k)}}
@@ -86,6 +88,8 @@ function act(key){
  if(cmd==='gamedesk'||cmd==='skills'){fx.enter(cmd,key==='arcade'?'arcadeScreen':key);return}
  if(cmd==='cat'){if(!reduced)wake=0;draw();meow();return}
  if(cmd==='lamp'){lit=!lit;draw();chime(lit?620:280);return}
+ if(cmd==='stretch'){talkReset();if(!reduced)roomFx.stretchNow();chime(740,.12,.05);return}
+ if(cmd==='sway'){if(!reduced)swingIt(key);else chime(196,.09,.02);return}
  if(key==='developer')talkReset()
  if(key==='developer'&&!reduced){hiUntil=frame+4;chime(740,.12,.05);draw();setTimeout(()=>{hiUntil=0;show(cmd)},520);return}
  if(cmd==='swing'){if(!reduced)swingIt(key);const ng=(cfg.newGames||[]).find(n=>n.painting===key);if(ng)setTimeout(()=>newGamePop(ng),reduced?0:380);return}

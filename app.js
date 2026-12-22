@@ -33,7 +33,7 @@ function show(where){
  fx.settle();hideShot()
  if(where==='radio'){toggleMenu(false);if(dlg.open)closeModal(true);radio();chime(535);return}
  if(where==='contact'){if(cfg.privateMode)return;toggleMenu(false);if(dlg.open)closeModal(true);contactPop();chime(535);return}
- if(where==='about'){toggleMenu(false);if(dlg.open)closeModal(true);about();chime(535);return}
+ if(where==='about'){if(cfg.privateMode)return;toggleMenu(false);if(dlg.open)closeModal(true);about();chime(535);return}
  if(dlg.open)closeModal(true)
  toggleMenu(false)
  clearInterval(bootTimer);clearInterval(clockTimer)
@@ -496,6 +496,8 @@ function dragStart(e){
  const up=()=>{el.classList.remove('dragging');bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)}
  bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)
 }
+// The About page. The private build (tools/build-private.mjs) cuts everything between the two markers.
+//#about-start
 // "Hoang Huy Le (BNA dev)" -> ["Hoang Huy Le","BNA dev"]
 const nameParts=()=>{const m=String(cfg.name).match(/^(.*?)\s*(?:\((.*)\))?$/);return [m[1],m[2]||'']}
 let sheetOrder=[0,1,2]
@@ -534,6 +536,7 @@ function printProfile(){
  doc.innerHTML='<h1>'+esc(cfg.name)+'</h1><h3>'+esc(L(cfg.title))+' · '+esc(L(cfg.location))+'</h3><p>'+esc(cfg.contactEmail||'')+'</p><p>'+esc(L(cfg.bio))+'</p><h2>Projects</h2>'+cfg.games.map(v=>'<h3>'+esc(v.name)+'</h3><p>'+esc(L(v.description))+'</p>').join('')+'<h2>Skills</h2>'+cfg.skills.map(([,title,items])=>'<p><strong>'+esc(L(title))+'</strong> · '+items.map(i=>esc(L(i.name))).join(', ')+'</p>').join('')
  document.body.append(doc);window.print();doc.remove()
 }
+//#about-end
 // Contact popup: the five ways to reach me, each with a link and a Copy button.
 // The private build (tools/build-private.mjs) cuts everything between the two markers.
 //#contact-start

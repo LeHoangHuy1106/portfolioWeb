@@ -39,7 +39,7 @@
   roomControls:'Room controls',exploreRoom:'Explore room',toggleAudio:'Toggle audio',toggleFull:'Toggle full screen',
   language:'Language',switchLang:'Tiếng Việt',
   // room
-  'pt:arcade':'My Games','pt:codeScreen':'My Skill','pt:gameScreen':'My Games','pt:board':'About Me','pt:mail':'Contact','pt:radio':'Audio',
+  'pt:corkboard':'Cork board','pt:stretch':'Stretch','pt:arcade':'My Games','pt:codeScreen':'My Skill','pt:gameScreen':'My Games','pt:board':'About Me','pt:mail':'Contact','pt:radio':'Audio',
   'pt:cat':'Wake the cat','pt:painting':'Painting','pt:developer':'About Me','pt:cupCoffee':'Coffee','pt:lamp':'Desk lamp',
   newGameLabel:'New game: {0}',mute:'Mute',unmute:'Unmute',fullFail:'Full screen is unavailable in this browser.',
   zipFail:'Please extract the entire ZIP before opening index.html.',hi:'Hi! 👋',meow:'Meo~',
@@ -75,7 +75,7 @@
   skipIntro:'Bỏ qua ▸',introAlt:'Ngôi nhà gạch trong đêm mưa, một lập trình viên ngồi làm việc bên khung cửa sáng đèn',
   roomControls:'Điều khiển phòng',exploreRoom:'Khám phá căn phòng',toggleAudio:'Bật/tắt âm thanh',toggleFull:'Bật/tắt toàn màn hình',
   language:'Ngôn ngữ',switchLang:'English',
-  'pt:arcade':'Game của tôi','pt:codeScreen':'Kỹ năng','pt:gameScreen':'Game của tôi','pt:board':'Về tôi','pt:mail':'Liên hệ','pt:radio':'Âm nhạc',
+  'pt:corkboard':'Bảng ghim','pt:stretch':'Vươn vai','pt:arcade':'Game của tôi','pt:codeScreen':'Kỹ năng','pt:gameScreen':'Game của tôi','pt:board':'Về tôi','pt:mail':'Liên hệ','pt:radio':'Âm nhạc',
   'pt:cat':'Đánh thức mèo','pt:painting':'Bức tranh','pt:developer':'Về tôi','pt:cupCoffee':'Cà phê','pt:lamp':'Đèn bàn',
   newGameLabel:'Game mới: {0}',mute:'Tắt tiếng',unmute:'Bật tiếng',fullFail:'Trình duyệt này không hỗ trợ toàn màn hình.',
   zipFail:'Hãy giải nén toàn bộ file ZIP trước khi mở index.html.',hi:'Chào! 👋',meow:'Meo~',
