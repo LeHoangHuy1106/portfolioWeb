@@ -66,6 +66,7 @@ const points={
  arcade:['My Games','gamedesk'],codeScreen:['My Skill','skills'],gameScreen:['My Games','gamedesk'],board:['About Me','about'],mail:['Contact','contact'],
  radio:['Audio','radio'],cat:['Wake the cat','cat'],sword:['Painting','swing'],race:['Painting','swing'],jet:['Painting','swing'],developer:['About Me','about'],cupCoffee:['Coffee','coffee'],lamp:['Desk lamp','lamp'],figure:['Holy Sword of Kala','game:Holy Sword of Kala']
 }
+if(cfg.privateMode)delete points.mail // private build: no Contact spot
 const menu=$('#menu'),map=$('#map')
 function toggleMenu(flag){map.hidden=!flag; menu.setAttribute('aria-expanded',String(flag))}
 menu.onclick=()=>toggleMenu(map.hidden)
@@ -74,7 +75,7 @@ function roomLabels(){
  for(const k in points)if(DICT.en['pt:'+k])points[k][0]=T('pt:'+k)
  for(const k of ['sword','race','jet'])points[k][0]=T('pt:painting')
  for(const n of cfg.newGames||[])if(points[n.painting])points[n.painting][0]=T('newGameLabel',n.game)
- map.innerHTML=['arcade','codeScreen','board','mail','radio','cat'].map(k=>'<button data-room="'+k+'">'+esc(points[k][0])+'</button>').join('')
+ map.innerHTML=['arcade','codeScreen','board','mail','radio','cat'].filter(k=>points[k]).map(k=>'<button data-room="'+k+'">'+esc(points[k][0])+'</button>').join('')
 }
 roomLabels()
 map.onclick=e=>{const k=e.target.dataset.room;if(k){toggleMenu(false);act(k)}}

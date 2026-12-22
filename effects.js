@@ -148,7 +148,7 @@ const roomFx=(()=>{
  const sheet=new Image()
  sheet.src='assets/lofi.webp?v=2'
  const loaded=()=>sheet.complete&&sheet.naturalWidth>0
- const hints=['arcade','codeScreen','gameScreen','board','mail','radio','cat']
+ const hints=['arcade','codeScreen','gameScreen','board','mail','radio','cat'].filter(k=>k!=='mail'||!window.ROOM?.privateMode)
  let elapsed=0,last=0,hint='',stormAt=35000+Math.random()*20000,lightning=0
  let walkAt=11500,stretchAt=21500,stretch=-1,cycle=0,pet=null,walking=false,near=false
  let zone=null,zoneX=0,zoneY=0,artScale=1

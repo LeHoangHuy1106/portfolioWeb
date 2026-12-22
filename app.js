@@ -32,7 +32,7 @@ dlg.oncancel=e=>{e.preventDefault();if(!hideShot())closeModal()}
 function show(where){
  fx.settle();hideShot()
  if(where==='radio'){toggleMenu(false);if(dlg.open)closeModal(true);radio();chime(535);return}
- if(where==='contact'){toggleMenu(false);if(dlg.open)closeModal(true);contactPop();chime(535);return}
+ if(where==='contact'){if(cfg.privateMode)return;toggleMenu(false);if(dlg.open)closeModal(true);contactPop();chime(535);return}
  if(where==='about'){toggleMenu(false);if(dlg.open)closeModal(true);about();chime(535);return}
  if(dlg.open)closeModal(true)
  toggleMenu(false)
@@ -506,10 +506,10 @@ function about(){
   [T('experience'),'<ol class="jobs">'+(cfg.experience||[]).map(x=>'<li><small>'+esc(L(x.period))+'</small><h3>'+esc(L(x.role))+'</h3><b>'+esc(L(x.company))+'</b>'+(x.description?'<p>'+esc(L(x.description))+'</p>':'')+(x.groups||[]).map(g=>(L(g.title)?'<h4>'+esc(L(g.title))+'</h4>':'')+'<ul class="jobpts">'+L(g.items).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>').join('')+'</li>').join('')+'</ol>'],
   [T('education'),'<ol class="jobs">'+(cfg.education||[]).map(x=>'<li><small>'+esc(L(x.years))+'</small><h3>'+esc(L(x.degree))+'</h3><b>'+esc(L(x.school))+'</b>'+(x.note?'<p>'+esc(L(x.note))+'</p>':'')+'</li>').join('')+'</ol>']
  ]
-const infoCard='<ul class="infocard"><li>◆ '+esc(L(cfg.location))+'</li>'+(cfg.aboutEmail?'<li>◆ '+T('email')+': <a href="mailto:'+esc(cfg.aboutEmail)+'">'+esc(cfg.aboutEmail)+'</a></li>':'')+(cfg.phone?'<li>◆ '+T('phone')+': <a href="tel:+84'+esc(cfg.phone.replace(/\D/g,'').replace(/^0/,''))+'">'+esc(cfg.phone)+'</a></li>':'')+(cfg.born?'<li>◆ '+T('born')+': '+esc(cfg.born)+'</li>':'')+'</ul>'
+const infoCard=cfg.privateMode?'<ul class="infocard"><li>◆ '+esc(L(cfg.headline||cfg.title))+'</li>'+(cfg.stackLine?'<li>◆ '+esc(L(cfg.stackLine))+'</li>':'')+'</ul>':contactCard()
  sheetOrder=[0,1,2]
  dlg.classList.add('aboutpop')
- modal('<div class="pinboard"><h2 class="vh">'+T('aboutMe')+'</h2><div class="board"><figure class="polaroid"><img class="portrait" src="assets/about/portrait.webp" alt="'+esc(T('portraitAlt',short))+'" draggable="false"><figcaption>'+esc(short)+'</figcaption></figure><div class="pile"><div class="tabs" role="tablist" aria-label="'+T('aboutSections')+'">'+sheets.map(([t],i)=>'<button role="tab" id="tab'+i+'" aria-controls="sheet'+i+'" data-sheet="'+i+'" style="--n:'+i+'">'+t+'</button>').join('')+'</div>'+sheets.map(([t,html],i)=>'<article class="sheet" id="sheet'+i+'" role="tabpanel" aria-labelledby="tab'+i+'" data-sheet="'+i+'" style="--n:'+i+'"><div class="body">'+html+'</div></article>').join('')+'</div><div class="actions">'+infoCard+'<div class="btnrow"><button class="btn" data-go="contact">'+T('contactMe')+'</button>'+(cfg.cv?'<a class="btn cvbtn" href="'+esc(cfg.cv)+'" target="_blank" rel="noopener" download="Le-Hoang-Huy-Game-Developer-CV.pdf">⬇ '+T('downloadCv')+'</a>':'')+'</div></div></div></div>')
+ modal('<div class="pinboard"><h2 class="vh">'+T('aboutMe')+'</h2><div class="board"><figure class="polaroid"><img class="portrait" src="assets/about/portrait.webp" alt="'+esc(T('portraitAlt',short))+'" draggable="false"><figcaption>'+esc(short)+'</figcaption></figure><div class="pile"><div class="tabs" role="tablist" aria-label="'+T('aboutSections')+'">'+sheets.map(([t],i)=>'<button role="tab" id="tab'+i+'" aria-controls="sheet'+i+'" data-sheet="'+i+'" style="--n:'+i+'">'+t+'</button>').join('')+'</div>'+sheets.map(([t,html],i)=>'<article class="sheet" id="sheet'+i+'" role="tabpanel" aria-labelledby="tab'+i+'" data-sheet="'+i+'" style="--n:'+i+'"><div class="body">'+html+'</div></article>').join('')+'</div><div class="actions">'+infoCard+'<div class="btnrow">'+(cfg.privateMode?'<button class="btn" data-go="gamedesk">'+T('pt:arcade')+'</button><button class="btn" data-go="skills">'+T('pt:codeScreen')+'</button>':'<button class="btn" data-go="contact">'+T('contactMe')+'</button>')+cvButton()+'</div></div></div></div>')
  layoutSheets()
 }
 // Bring sheet i to the front of the pile; the others keep their relative order behind it.
@@ -535,6 +535,10 @@ function printProfile(){
  document.body.append(doc);window.print();doc.remove()
 }
 // Contact popup: the five ways to reach me, each with a link and a Copy button.
+// The private build (tools/build-private.mjs) cuts everything between the two markers.
+//#contact-start
+function contactCard(){return '<ul class="infocard"><li>◆ '+esc(L(cfg.location))+'</li>'+(cfg.aboutEmail?'<li>◆ '+T('email')+': <a href="mailto:'+esc(cfg.aboutEmail)+'">'+esc(cfg.aboutEmail)+'</a></li>':'')+(cfg.phone?'<li>◆ '+T('phone')+': <a href="tel:+84'+esc(cfg.phone.replace(/\D/g,'').replace(/^0/,''))+'">'+esc(cfg.phone)+'</a></li>':'')+(cfg.born?'<li>◆ '+T('born')+': '+esc(cfg.born)+'</li>':'')+'</ul>'}
+function cvButton(){return (cfg.cv?'<a class="btn cvbtn" href="'+esc(cfg.cv)+'" target="_blank" rel="noopener" download="Le-Hoang-Huy-Game-Developer-CV.pdf">⬇ '+T('downloadCv')+'</a>':'')}
 function contactLinks(){
  const phone=cfg.contactPhone||''
  const rows=[
@@ -551,6 +555,7 @@ function contactPop(){
  dlg.classList.add('contactpop')
  modal('<div class="audiohead"><span class="letterFx" aria-hidden="true">'+icon('mail')+'<span>'+icon('mail')+'</span></span><h2>'+T('contact')+'</h2></div><div class="cbody"><p>'+T('letsMake')+' · '+esc(cfg.name)+'</p>'+contactLinks()+'</div>')
 }
+//#contact-end
 const list=cfg.tracks
 audio.volume=.25 // background music starts at 25% (no saved volume: every visit starts here)
 // The first track is attached only once the room is up, so it doesn't compete with the room's pictures.
